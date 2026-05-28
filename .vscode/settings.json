@@ -67,6 +67,10 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
+<<<<<<< HEAD
+    "dotnet.defaultSolution": "My project (2).slnx",
+=======
     "dotnet.defaultSolution": "BayuBeat.slnx",
+>>>>>>> 0b6725d7e9859e523f5d9b44728e6564df5aad89
     "dotnet.enableWorkspaceBasedDevelopment": false
 }
