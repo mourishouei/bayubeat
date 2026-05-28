@@ -2,29 +2,30 @@ using UnityEngine;
 
 public class Spawner : MonoBehaviour
 {
+    // 飛ばしたい色々なプレハブを登録するリスト（配列）
     public GameObject[] prefabs;
-    public float spawnInterval = 2.0f; // 出現ペース（秒）
     
-    // ▼ 追加：左右にどれくらいばらけさせるかの範囲
-    public float spawnRangeX = 5.0f; 
+    // 次の物体が飛んでくるまでの時間（秒）
+    public float spawnInterval = 2.0f;
     
     private float timer = 0f;
 
     void Update()
     {
+        // 毎フレームの時間を足してタイマーを進める
         timer += Time.deltaTime;
 
+        // タイマーが設定時間を超えたら
         if (timer > spawnInterval)
         {
+            // 登録されたプレハブの中からランダムに1つ選ぶ
             int randomIndex = Random.Range(0, prefabs.Length);
             GameObject selectedPrefab = prefabs[randomIndex];
 
-            // ▼ 変更：X軸（左右）にランダムな数値を足して出現位置をずらす
-            float randomX = Random.Range(-spawnRangeX, spawnRangeX);
-            Vector3 spawnPosition = transform.position + new Vector3(randomX, 0, 0);
+            // このSpawnerがある位置に、選んだ物体を生成（Instantiate）する
+            Instantiate(selectedPrefab, transform.position, transform.rotation);
 
-            Instantiate(selectedPrefab, spawnPosition, transform.rotation);
-
+            // タイマーを0に戻す
             timer = 0f;
         }
     }
