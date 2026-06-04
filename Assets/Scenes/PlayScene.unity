@@ -359,10 +359,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner
   prefabs:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 7524727602340089840, guid: 130b7271f73b85b448d8e4189100d8c4, type: 3}
+  - {fileID: 5995473896257231420, guid: 69aaba3951e668743ad5ad2f5810e751, type: 3}
+  - {fileID: 8481618384159315185, guid: ea52b440adb347440ad96f32aeb98f99, type: 3}
+  - {fileID: 8104469654225569266, guid: 72b44c89b5f8895409139add2967c0d3, type: 3}
   spawnInterval: 2
   spawnRangeX: 5
 --- !u!4 &862543309
