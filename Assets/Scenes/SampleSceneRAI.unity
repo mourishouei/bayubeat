@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86057717fb758724bb6927cd89f8d778, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EffectTester
-  effectPrefab: {fileID: 0}
+  effectPrefab: {fileID: 1442543056}
 --- !u!4 &421861637
 Transform:
   m_ObjectHideFlags: 0
@@ -158,7 +158,7 @@ Transform:
   m_GameObject: {fileID: 421861635}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -777.6367, y: 0, z: -949.639}
+  m_LocalPosition: {x: 10, y: 0, z: 10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
