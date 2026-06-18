@@ -9,13 +9,37 @@ public class HitDetector : MonoBehaviour
     [Header("ヒット時に出すエフェクト")]
     public GameObject hitEffectPrefab;
 
+    [Header("ヒットと判定する部位の最低速度")]
+    public float minHitVelocity = 0.2f; //腕を振った時の速度は大体こんくらい。
+
+    private Vector3 previousPosition;
+    private Vector3 currentVelocity;
+
     void Start()
     {
+        // static変数はシーンをまたいでも値が保持されるため、
+        // ゲーム開始時にスコアが前回のままにならないようリセットします
+        // （両手にスクリプトがある場合2回呼ばれますが、0に戻すだけなので問題ありません）
+        if (score != 0)
+        {
+            score = 0;
+        }
+
         // ゲーム開始時に点数を表示
         if (scoreText != null)
         {
             scoreText.text = "Score: " + score;
         }
+
+        // 位置の初期化
+        previousPosition = transform.position;
+    }
+
+    void Update()
+    {
+        // 前のフレームからの移動距離と時間から、現在の部位の速度を計算する
+        currentVelocity = (transform.position - previousPosition) / Time.deltaTime;
+        previousPosition = transform.position;
     }
 
     // Is Triggerがオンになっている物体に触れた瞬間に呼ばれる処理
@@ -24,6 +48,18 @@ public class HitDetector : MonoBehaviour
         // もし触れた相手のタグが「Target」だったら
         if (other.CompareTag("Target"))
         {
+            // 動かしている部位（このスクリプトがついているオブジェクト）の速度の大きさを計算
+            float partSpeed = currentVelocity.magnitude;
+            
+            // デバッグ用に部位の速度をコンソールに表示
+            Debug.Log($"ヒット時の部位の速度: {partSpeed}");
+
+            // 部位の速度が設定した最低速度未満（そっと触れただけ）ならヒット判定にしない
+            if (partSpeed < minHitVelocity)
+            {
+                return; // ここで処理を抜ける
+            }
+
             // エフェクトを生成（触れた相手の位置に生成します）
             if (hitEffectPrefab != null)
             {
