@@ -4,39 +4,40 @@ using TMPro;
 public class HitDetector : MonoBehaviour
 {
     public TextMeshProUGUI scoreText;
-    private static int score = 0; // 両手で点数を共有するためにstaticにします
+    private static int score = 0; 
 
-    [Header("ヒット時に出すエフェクト")]
-    public GameObject hitEffectPrefab;
+    // ▼▼▼ 音のための追加パーツ ▼▼▼
+    public AudioClip hitSound;       // 鳴らしたい音データ（カセットテープ）
+    private AudioSource audioSource; // 音を再生するスピーカー本体
 
     void Start()
     {
-        // ゲーム開始時に点数を表示
         if (scoreText != null)
         {
             scoreText.text = "Score: " + score;
         }
+
+        // ゲーム開始時に、自分の手についているスピーカーを取得しておく
+        audioSource = GetComponent<AudioSource>();
     }
 
-    // Is Triggerがオンになっている物体に触れた瞬間に呼ばれる処理
     void OnTriggerEnter(Collider other)
     {
-        // もし触れた相手のタグが「Target」だったら
         if (other.CompareTag("Target"))
         {
-            // エフェクトを生成（触れた相手の位置に生成します）
-            if (hitEffectPrefab != null)
-            {
-                GameObject effect = Instantiate(hitEffectPrefab, other.transform.position, Quaternion.identity);
-                Destroy(effect, 1.0f); // 1秒後にエフェクトを自動で消す
-            }
-
-            Destroy(other.gameObject); // 飛んできた物体を消す
-            score += 100; // 100点プラスする
+            Destroy(other.gameObject); 
+            score += 100; 
             
             if (scoreText != null)
             {
-                scoreText.text = "Score: " + score; // 画面の文字を更新
+                scoreText.text = "Score: " + score; 
+            }
+
+            // ▼▼▼ ターゲットに当たったら音を鳴らす ▼▼▼
+            if (audioSource != null && hitSound != null)
+            {
+                // PlayOneShotを使うと、連続で叩いても音が途切れず重なって再生されます！
+                audioSource.PlayOneShot(hitSound);
             }
         }
     }
