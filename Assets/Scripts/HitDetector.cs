@@ -4,10 +4,13 @@ using TMPro;
 public class HitDetector : MonoBehaviour
 {
     public TextMeshProUGUI scoreText;
-    private static int score = 0; // 両手で点数を共有するためにstaticにします
+    private static int score = 0; 
 
     [Header("ヒット時に出すエフェクト")]
     public GameObject hitEffectPrefab;
+
+    [Header("この部位でヒットした時の獲得スコア")]
+    public int hitScore = 100;
 
     [Header("ヒットと判定する部位の最低速度")]
     public float minHitVelocity = 0.2f; //腕を振った時の速度は大体こんくらい。
@@ -25,11 +28,22 @@ public class HitDetector : MonoBehaviour
             score = 0;
         }
 
+
+        // static変数はシーンをまたいでも値が保持されるため、
+        // ゲーム開始時にスコアが前回のままにならないようリセットします
+        // （両手にスクリプトがある場合2回呼ばれますが、0に戻すだけなので問題ありません）
+        if (score != 0)
+        {
+            score = 0;
+        }
+
         // ゲーム開始時に点数を表示
+
         if (scoreText != null)
         {
             scoreText.text = "Score: " + score;
         }
+
 
         // 位置の初期化
         previousPosition = transform.position;
@@ -40,12 +54,11 @@ public class HitDetector : MonoBehaviour
         // 前のフレームからの移動距離と時間から、現在の部位の速度を計算する
         currentVelocity = (transform.position - previousPosition) / Time.deltaTime;
         previousPosition = transform.position;
+
     }
 
-    // Is Triggerがオンになっている物体に触れた瞬間に呼ばれる処理
     void OnTriggerEnter(Collider other)
     {
-        // もし触れた相手のタグが「Target」だったら
         if (other.CompareTag("Target"))
         {
             // 動かしている部位（このスクリプトがついているオブジェクト）の速度の大きさを計算
@@ -68,11 +81,11 @@ public class HitDetector : MonoBehaviour
             }
 
             Destroy(other.gameObject); // 飛んできた物体を消す
-            score += 100; // 100点プラスする
+            score += hitScore; // 設定された点数をプラスする
             
             if (scoreText != null)
             {
-                scoreText.text = "Score: " + score; // 画面の文字を更新
+                scoreText.text = "Score: " + score; 
             }
         }
     }

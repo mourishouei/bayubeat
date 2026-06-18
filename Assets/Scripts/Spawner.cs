@@ -3,15 +3,21 @@ using UnityEngine;
 public class Spawner : MonoBehaviour
 {
     public GameObject[] prefabs;
-    public float spawnInterval = 2.0f; // 出現ペース（秒）
-    
-    // ▼ 追加：左右にどれくらいばらけさせるかの範囲
+    public float spawnInterval = 2.0f; 
     public float spawnRangeX = 5.0f; 
     
     private float timer = 0f;
 
     void Update()
     {
+        // ▼▼▼ 追加：安全装置 ▼▼▼
+        // 「もし弾（prefabs）が設定されていなかったら、ここで処理を止める！」
+        if (prefabs == null || prefabs.Length == 0)
+        {
+            return;
+        }
+        // ▲▲▲ 追加ここまで ▲▲▲
+
         timer += Time.deltaTime;
 
         if (timer > spawnInterval)
@@ -19,7 +25,6 @@ public class Spawner : MonoBehaviour
             int randomIndex = Random.Range(0, prefabs.Length);
             GameObject selectedPrefab = prefabs[randomIndex];
 
-            // ▼ 変更：X軸（左右）にランダムな数値を足して出現位置をずらす
             float randomX = Random.Range(-spawnRangeX, spawnRangeX);
             Vector3 spawnPosition = transform.position + new Vector3(randomX, 0, 0);
 
