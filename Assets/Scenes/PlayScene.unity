@@ -514,7 +514,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitDetector
   scoreText: {fileID: 376907880}
-  hitSound: {fileID: 0}
+  hitEffectPrefab: {fileID: 228235898589937042, guid: 71e2f3b5919e0aa40a4b412cfa80131b, type: 3}
+  hitScore: 100
+  minHitVelocity: 0
 --- !u!54 &522702423
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -993,7 +995,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitDetector
   scoreText: {fileID: 376907880}
-  hitSound: {fileID: 0}
+  hitEffectPrefab: {fileID: 228235898589937042, guid: 71e2f3b5919e0aa40a4b412cfa80131b, type: 3}
+  hitScore: 100
+  minHitVelocity: 0
 --- !u!54 &1154624901
 Rigidbody:
   m_ObjectHideFlags: 0
