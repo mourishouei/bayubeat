@@ -6,9 +6,8 @@ public class HitDetector : MonoBehaviour
     public TextMeshProUGUI scoreText;
     private static int score = 0; 
 
-    // ▼▼▼ 音のための追加パーツ ▼▼▼
-    public AudioClip hitSound;       // 鳴らしたい音データ（カセットテープ）
-    private AudioSource audioSource; // 音を再生するスピーカー本体
+    [Header("ヒット時に出すエフェクト")]
+    public GameObject hitEffectPrefab;
 
     [Header("ヒットと判定する部位の最低速度")]
     public float minHitVelocity = 0.2f; //腕を振った時の速度は大体こんくらい。
@@ -76,13 +75,6 @@ public class HitDetector : MonoBehaviour
             if (scoreText != null)
             {
                 scoreText.text = "Score: " + score; 
-            }
-
-            // ▼▼▼ ターゲットに当たったら音を鳴らす ▼▼▼
-            if (audioSource != null && hitSound != null)
-            {
-                // PlayOneShotを使うと、連続で叩いても音が途切れず重なって再生されます！
-                audioSource.PlayOneShot(hitSound);
             }
         }
     }
