@@ -819,11 +819,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Spawner
   prefabs:
   - {fileID: 5995473896257231420, guid: 69aaba3951e668743ad5ad2f5810e751, type: 3}
-  - {fileID: 3370896031033495033, guid: 72b44c89b5f8895409139add2967c0d3, type: 3}
+  gridCenter: {fileID: 0}
+  gridSpacingX: 1.5
+  gridSpacingY: 1.5
   spawnInterval: 2
-  spawnRangeX: 5
-  isDebugMode: 1
-  debugSpawnInterval: 0.5
+  isDebugMode: 0
+  debugSpawnInterval: 0.2
 --- !u!4 &862543309
 Transform:
   m_ObjectHideFlags: 0
@@ -833,7 +834,7 @@ Transform:
   m_GameObject: {fileID: 862543307}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: -0.29223, y: 1.21093, z: 20}
+  m_LocalPosition: {x: 0, y: 0, z: 20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
