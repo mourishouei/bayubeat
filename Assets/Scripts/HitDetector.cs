@@ -9,6 +9,9 @@ public class HitDetector : MonoBehaviour
     [Header("ヒット時に出すエフェクト")]
     public GameObject hitEffectPrefab;
 
+    [Header("この部位でヒットした時の獲得スコア")]
+    public int hitScore = 100;
+
     [Header("ヒットと判定する部位の最低速度")]
     public float minHitVelocity = 0.2f; //腕を振った時の速度は大体こんくらい。
 
@@ -17,6 +20,14 @@ public class HitDetector : MonoBehaviour
 
     void Start()
     {
+        // static変数はシーンをまたいでも値が保持されるため、
+        // ゲーム開始時にスコアが前回のままにならないようリセットします
+        // （両手にスクリプトがある場合2回呼ばれますが、0に戻すだけなので問題ありません）
+        if (score != 0)
+        {
+            score = 0;
+        }
+
 
         // static変数はシーンをまたいでも値が保持されるため、
         // ゲーム開始時にスコアが前回のままにならないようリセットします
@@ -70,7 +81,7 @@ public class HitDetector : MonoBehaviour
             }
 
             Destroy(other.gameObject); // 飛んできた物体を消す
-            score += 100; // 100点プラスする
+            score += hitScore; // 設定された点数をプラスする
             
             if (scoreText != null)
             {
