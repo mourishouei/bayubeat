@@ -15,6 +15,11 @@ public class HitDetector : MonoBehaviour
     [Header("ヒットと判定する部位の最低速度")]
     public float minHitVelocity = 0.2f; //腕を振った時の速度は大体こんくらい。
 
+    // ▼ 追加：ヒット時に鳴らす音とスピーカー
+    [Header("ヒット時に鳴らす音")]
+    public AudioClip hitSound;
+    private AudioSource audioSource;
+
     private Vector3 previousPosition;
     private Vector3 currentVelocity;
 
@@ -22,28 +27,19 @@ public class HitDetector : MonoBehaviour
     {
         // static変数はシーンをまたいでも値が保持されるため、
         // ゲーム開始時にスコアが前回のままにならないようリセットします
-        // （両手にスクリプトがある場合2回呼ばれますが、0に戻すだけなので問題ありません）
-        if (score != 0)
-        {
-            score = 0;
-        }
-
-
-        // static変数はシーンをまたいでも値が保持されるため、
-        // ゲーム開始時にスコアが前回のままにならないようリセットします
-        // （両手にスクリプトがある場合2回呼ばれますが、0に戻すだけなので問題ありません）
         if (score != 0)
         {
             score = 0;
         }
 
         // ゲーム開始時に点数を表示
-
         if (scoreText != null)
         {
             scoreText.text = "Score: " + score;
         }
 
+        // ▼ 追加：ゲーム開始時に自分の体についているスピーカーを取得しておく
+        audioSource = GetComponent<AudioSource>();
 
         // 位置の初期化
         previousPosition = transform.position;
@@ -54,7 +50,6 @@ public class HitDetector : MonoBehaviour
         // 前のフレームからの移動距離と時間から、現在の部位の速度を計算する
         currentVelocity = (transform.position - previousPosition) / Time.deltaTime;
         previousPosition = transform.position;
-
     }
 
     void OnTriggerEnter(Collider other)
@@ -78,6 +73,12 @@ public class HitDetector : MonoBehaviour
             {
                 GameObject effect = Instantiate(hitEffectPrefab, other.transform.position, Quaternion.identity);
                 Destroy(effect, 1.0f); // 1秒後にエフェクトを自動で消す
+            }
+
+            // ▼ 追加：的を消す前に音を鳴らす！
+            if (audioSource != null && hitSound != null)
+            {
+                audioSource.PlayOneShot(hitSound);
             }
 
             Destroy(other.gameObject); // 飛んできた物体を消す
