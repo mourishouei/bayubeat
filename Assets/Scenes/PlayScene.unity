@@ -431,7 +431,7 @@ Transform:
   m_GameObject: {fileID: 477622049}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.05, y: 0, z: 0}
+  m_LocalPosition: {x: -0.06, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -514,7 +514,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitDetector
   scoreText: {fileID: 376907880}
-  hitSound: {fileID: 0}
+  hitEffectPrefab: {fileID: 0}
+  minHitVelocity: 0.2
 --- !u!54 &522702423
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -969,7 +970,7 @@ Transform:
   m_GameObject: {fileID: 963194225}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.05, y: 0, z: 0}
+  m_LocalPosition: {x: 0.06, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -993,7 +994,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitDetector
   scoreText: {fileID: 376907880}
-  hitSound: {fileID: 0}
+  hitEffectPrefab: {fileID: 0}
+  minHitVelocity: 0.2
 --- !u!54 &1154624901
 Rigidbody:
   m_ObjectHideFlags: 0
