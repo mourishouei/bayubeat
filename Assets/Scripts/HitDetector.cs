@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 
+[RequireComponent(typeof(AudioSource))]
 public class HitDetector : MonoBehaviour
 {
     public TextMeshProUGUI scoreText;
@@ -15,7 +16,6 @@ public class HitDetector : MonoBehaviour
     [Header("ヒットと判定する部位の最低速度")]
     public float minHitVelocity = 0.2f; //腕を振った時の速度は大体こんくらい。
 
-    // ▼ 追加：ヒット時に鳴らす音とスピーカー
     [Header("ヒット時に鳴らす音")]
     public AudioClip hitSound;
     private AudioSource audioSource;
@@ -38,8 +38,12 @@ public class HitDetector : MonoBehaviour
             scoreText.text = "Score: " + score;
         }
 
-        // ▼ 追加：ゲーム開始時に自分の体についているスピーカーを取得しておく
+        // ▼ 自分の体についているスピーカーを取得。無ければ自動で付ける
         audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
 
         // 位置の初期化
         previousPosition = transform.position;
@@ -75,7 +79,7 @@ public class HitDetector : MonoBehaviour
                 Destroy(effect, 1.0f); // 1秒後にエフェクトを自動で消す
             }
 
-            // ▼ 追加：的を消す前に音を鳴らす！
+            // ▼ 的を消す前に音を鳴らす！
             if (audioSource != null && hitSound != null)
             {
                 audioSource.PlayOneShot(hitSound);
