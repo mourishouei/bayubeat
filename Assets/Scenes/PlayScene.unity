@@ -294,14 +294,14 @@ RectTransform:
   m_GameObject: {fileID: 376907878}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2.5, y: 2.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1959941808}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -365, y: 205}
+  m_AnchoredPosition: {x: -1500, y: 875}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &376907880
@@ -517,6 +517,7 @@ MonoBehaviour:
   hitEffectPrefab: {fileID: 228235898589937042, guid: 71e2f3b5919e0aa40a4b412cfa80131b, type: 3}
   hitScore: 100
   minHitVelocity: 0
+  hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &522702425
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -952,6 +953,7 @@ MonoBehaviour:
   hitEffectPrefab: {fileID: 228235898589937042, guid: 71e2f3b5919e0aa40a4b412cfa80131b, type: 3}
   hitScore: 100
   minHitVelocity: 0.2
+  hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &1045709492
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -994,6 +996,7 @@ MonoBehaviour:
   hitEffectPrefab: {fileID: 228235898589937042, guid: 71e2f3b5919e0aa40a4b412cfa80131b, type: 3}
   hitScore: 100
   minHitVelocity: 0.2
+  hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &1154624902
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -1151,6 +1154,7 @@ MonoBehaviour:
   hitEffectPrefab: {fileID: 228235898589937042, guid: 71e2f3b5919e0aa40a4b412cfa80131b, type: 3}
   hitScore: 100
   minHitVelocity: 0.2
+  hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &1728989228
 SphereCollider:
   m_ObjectHideFlags: 0
