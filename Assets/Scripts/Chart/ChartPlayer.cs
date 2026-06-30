@@ -1,0 +1,208 @@
+using UnityEngine;
+using UnityEngine.InputSystem; // 再生中のオフセット微調整キー用
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
+/// <summary>
+/// 譜面(ChartData)を読み込み、曲に合わせてノーツを出現させる再生機。
+/// Spawnerのランダム生成を置き換えるもの。
+///
+/// 肝は「先読み」：ノーツは出現してからアバターに届くまで travelTime かかる。
+/// だから判定時刻ちょうどではなく、travelTime だけ早く出現させる。
+///   出現条件: SongPosition >= note.time + offset - travelTime
+/// travelTime = hitDistance / noteSpeed で、出すときに prog.speed を noteSpeed に合わせるので
+/// 必ず判定時刻ぴったりにアバール面へ届く。
+/// </summary>
+public class ChartPlayer : MonoBehaviour
+{
+    [Header("再生する譜面")]
+    public ChartData chart;
+
+    [Header("出現させるプレハブ（NoteData.type のインデックスで選ぶ）")]
+    public GameObject[] prefabs;
+
+    [Header("グリッド設定（Spawnerと同じ。0=左上 … 8=右下）")]
+    [Tooltip("グリッドの中心と基準方向。未設定ならこのオブジェクト自身。")]
+    public Transform gridCenter;
+    public float gridSpacingX = 1.5f;
+    public float gridSpacingY = 1.5f;
+
+    [Header("判定点と速度（先読み時間は自動計算）")]
+    [Tooltip("ノーツが届くべき場所＝アバターが立つあたりに置いたTransform。\nここまでの距離と速度から先読み時間を自動で計算する。未設定ならHit Distanceを使う。")]
+    public Transform hitPoint;
+
+    [Tooltip("ノーツが前へ進む速さ。出現時にprog.speedへ設定される。")]
+    public float noteSpeed = 5.0f;
+
+    [Tooltip("hitPointを設定しない場合に使う、出現面から判定点までの距離（手動フォールバック）。")]
+    public float hitDistance = 20f;
+
+    [Header("タイミング調整（キャリブレーション）")]
+    [Tooltip("再生中に ← → キーで chart.offset を微調整できるようにする。")]
+    public bool enableLiveCalibration = true;
+    [Tooltip("←→キー1回でずらす秒数")]
+    public float offsetNudgeStep = 0.02f;
+
+    private Vector3[] gridPositions;
+    private Quaternion spawnRotation;
+    private int nextNoteIndex = 0;
+
+    // 出現面→判定点の「進行方向」距離。アバター・スポーン位置・速度から自動算出する。
+    private float travelDistance;
+
+    // 出現面から判定点まで届くのにかかる時間。速度はその場で読むので実行中に変えても追従する。
+    private float TravelTime => (noteSpeed > 0.0001f) ? travelDistance / noteSpeed : 0f;
+
+    void Awake()
+    {
+        CalculateGrid();
+    }
+
+    void Start()
+    {
+        if (chart != null)
+        {
+            chart.SortByTime(); // time順でないと先読み判定が破綻するので保険で並べ替え
+        }
+
+        // ▼ アバター(hitPoint)・スポーン位置・速度から先読み時間を自動計算
+        travelDistance = ComputeTravelDistance();
+        Debug.Log($"[ChartPlayer] 先読み自動計算: 距離={travelDistance:F2}m ÷ 速度={noteSpeed} = 先読み {TravelTime:F2}秒");
+
+        // Conductorに曲を渡して再生してもらう（Conductor側のplayOnStartでもよい）
+        if (Conductor.Instance != null && chart != null && chart.music != null)
+        {
+            Conductor.Instance.Play(chart.music);
+        }
+    }
+
+    /// <summary>
+    /// 出現面から判定点(hitPoint)までの、ノーツ進行方向(center.forward)に沿った距離を求める。
+    /// ノーツは前方向へ直進するので、判定点までの距離も同じ向きに投影して測るのが正しい。
+    /// hitPointが未設定なら手動のhitDistanceを使う。
+    /// </summary>
+    float ComputeTravelDistance()
+    {
+        if (hitPoint == null) return hitDistance;
+
+        Transform center = (gridCenter != null) ? gridCenter : transform;
+        Vector3 toHit = hitPoint.position - center.position;
+        return Mathf.Abs(Vector3.Dot(toHit, center.forward));
+    }
+
+    void Update()
+    {
+        if (chart == null || Conductor.Instance == null || !Conductor.Instance.IsPlaying) return;
+
+        // 再生中のオフセット微調整（← 早く / → 遅く）
+        if (enableLiveCalibration && Keyboard.current != null)
+        {
+            if (Keyboard.current.rightArrowKey.wasPressedThisFrame) AdjustOffset(+offsetNudgeStep);
+            if (Keyboard.current.leftArrowKey.wasPressedThisFrame) AdjustOffset(-offsetNudgeStep);
+        }
+
+        if (prefabs == null || prefabs.Length == 0) return;
+
+        double songPos = Conductor.Instance.SongPosition;
+
+        // まだ出していないノーツのうち、出現時刻が来たものを順に出す
+        while (nextNoteIndex < chart.notes.Count)
+        {
+            NoteData note = chart.notes[nextNoteIndex];
+            double spawnTime = note.time + chart.offset - TravelTime;
+
+            if (songPos < spawnTime) break; // この先はまだ時刻が来ていない
+
+            SpawnNote(note);
+            nextNoteIndex++;
+        }
+    }
+
+    /// <summary>
+    /// chart.offset を増減してノーツ全体のタイミングをずらす。
+    /// プラス＝ノーツを遅らせる（音が先なら＝右キーで合う）。マイナス＝早める。
+    /// エディタ実行中なら値を譜面アセットに保存する。
+    /// </summary>
+    void AdjustOffset(float delta)
+    {
+        chart.offset += delta;
+        Debug.Log($"[ChartPlayer] offset = {chart.offset:F3}s （→で遅らせ / ←で早める）");
+#if UNITY_EDITOR
+        EditorUtility.SetDirty(chart);
+#endif
+    }
+
+    // 画面に現在のoffsetと操作方法を出す（キャリブレーション用）
+    private GUIStyle calibStyle;
+    void OnGUI()
+    {
+        if (!enableLiveCalibration) return;
+        if (Conductor.Instance == null || !Conductor.Instance.IsPlaying) return;
+
+        if (calibStyle == null)
+        {
+            calibStyle = new GUIStyle { fontSize = 40, fontStyle = FontStyle.Bold };
+            calibStyle.normal.textColor = Color.cyan;
+        }
+        GUI.Label(new Rect(30, 200, 1200, 60),
+            $"OFFSET: {chart.offset:F3}s   [←早く / →遅く]", calibStyle);
+    }
+
+    void SpawnNote(NoteData note)
+    {
+        int laneIndex = Mathf.Clamp(note.lane, 0, gridPositions.Length - 1);
+        int typeIndex = Mathf.Clamp(note.type, 0, prefabs.Length - 1);
+
+        GameObject obj = Instantiate(prefabs[typeIndex], gridPositions[laneIndex], spawnRotation);
+
+        // 速度を譜面再生用に固定して、judgmentにぴったり届くようにする
+        prog mover = obj.GetComponent<prog>();
+        if (mover != null)
+        {
+            mover.speed = noteSpeed;
+        }
+    }
+
+    /// <summary>3x3グリッドの9つの出現位置を計算する（Spawnerと同一ロジック）。</summary>
+    void CalculateGrid()
+    {
+        Transform center = (gridCenter != null) ? gridCenter : transform;
+        gridPositions = new Vector3[9];
+        spawnRotation = center.rotation;
+        int index = 0;
+
+        for (int y = 1; y >= -1; y--)
+        {
+            for (int x = -1; x <= 1; x++)
+            {
+                Vector3 offset = (center.right * x * gridSpacingX) + (center.up * y * gridSpacingY);
+                gridPositions[index] = center.position + offset;
+                index++;
+            }
+        }
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Transform center = (gridCenter != null) ? gridCenter : transform;
+        Gizmos.color = Color.yellow;
+        for (int y = 1; y >= -1; y--)
+        {
+            for (int x = -1; x <= 1; x++)
+            {
+                Vector3 offset = (center.right * x * gridSpacingX) + (center.up * y * gridSpacingY);
+                Gizmos.DrawSphere(center.position + offset, 0.1f);
+            }
+        }
+
+        // 判定点までの先読み距離を可視化（緑の線＝ノーツが進む距離）
+        if (hitPoint != null)
+        {
+            float dist = Mathf.Abs(Vector3.Dot(hitPoint.position - center.position, center.forward));
+            Gizmos.color = Color.green;
+            Gizmos.DrawLine(center.position, center.position + center.forward * dist);
+            Gizmos.DrawWireSphere(hitPoint.position, 0.2f);
+        }
+    }
+}
