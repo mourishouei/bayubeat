@@ -15,7 +15,7 @@ MonoBehaviour:
   songName: "\u30B7\u30E3\u30A4\u30CB\u30F3\u30B0\u30B9\u30BF\u30FC"
   music: {fileID: 8300000, guid: 8887557caa7a7544398149030d075065, type: 3}
   bpm: 158
-  offset: 1.4799992
+  offset: 1.4199994
   notes:
   - time: 6.9546666
     lane: 0

@@ -16,6 +16,10 @@ using UnityEditor;
 /// </summary>
 public class ChartPlayer : MonoBehaviour
 {
+    [Header("開始前カウントダウン")]
+    [Tooltip("PlaySceneのCountdownオブジェクト(CountdownController)を割り当てる。\n未設定なら従来どおり即再生する。")]
+    public CountdownController countdown;
+
     [Header("再生する譜面")]
     public ChartData chart;
 
@@ -70,6 +74,23 @@ public class ChartPlayer : MonoBehaviour
         travelDistance = ComputeTravelDistance();
         Debug.Log($"[ChartPlayer] 先読み自動計算: 距離={travelDistance:F2}m ÷ 速度={noteSpeed} = 先読み {TravelTime:F2}秒");
 
+        // カウントダウンが終わってから曲を再生する。
+        // 3-2-1の間は Conductor.Play() が呼ばれず SongPosition が0のままなので、
+        // ノーツ出現も判定も自動で待機状態になる。
+        if (countdown != null)
+        {
+            countdown.OnCountdownFinished += StartSong;
+            countdown.Play();
+        }
+        else
+        {
+            StartSong(); // カウントダウン未設定なら従来どおり即再生（保険）
+        }
+    }
+
+    /// <summary>Conductorに曲を渡して再生開始。カウントダウンのGOで呼ばれる。</summary>
+    void StartSong()
+    {
         // Conductorに曲を渡して再生してもらう（Conductor側のplayOnStartでもよい）
         if (Conductor.Instance != null && chart != null && chart.music != null)
         {
