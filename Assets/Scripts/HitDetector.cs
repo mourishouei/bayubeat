@@ -60,6 +60,16 @@ public class HitDetector : MonoBehaviour
     {
         if (other.CompareTag("Target"))
         {
+            // ▼▼▼ 追加：とげとげボール（ボム）かどうかを最初に調べる ▼▼▼
+            // 子のモデル側のコライダーに当たっても拾えるよう、親までさかのぼって探す
+            BombNote bomb = other.GetComponentInParent<BombNote>();
+            if (bomb != null)
+            {
+                HitBomb(bomb, other);
+                return; // ボムを処理したら、通常の加点処理には進まない
+            }
+            // ▲▲▲ 追加ここまで ▲▲▲
+
             // 動かしている部位（このスクリプトがついているオブジェクト）の速度の大きさを計算
             float partSpeed = currentVelocity.magnitude;
             
@@ -93,5 +103,38 @@ public class HitDetector : MonoBehaviour
                 scoreText.text = "Score: " + score; 
             }
         }
+    }
+
+    /// <summary>
+    /// とげとげボールに触れてしまったときの処理。
+    /// 通常ノーツと違い「そっと触れてもアウト」なので速度チェックはしない。
+    /// （速度チェックを通すと、体を止めておけば絶対に減点されず、避ける意味が無くなるため）
+    /// </summary>
+    void HitBomb(BombNote bomb, Collider other)
+    {
+        // ボム用のエフェクト（BombNote側に設定があれば出す）
+        if (bomb.explodeEffectPrefab != null)
+        {
+            GameObject effect = Instantiate(bomb.explodeEffectPrefab, other.transform.position, Quaternion.identity);
+            Destroy(effect, 1.0f);
+        }
+
+        // ボム用の音（BombNote側に設定があれば鳴らす）
+        if (audioSource != null && bomb.explodeSound != null)
+        {
+            audioSource.PlayOneShot(bomb.explodeSound);
+        }
+
+        // ボム本体を消して減点
+        Destroy(bomb.gameObject); // ルートごと消す（otherが子のコライダーでも全体が消える）
+        score -= bomb.penalty;
+        if (score < 0) score = 0; // スコアをマイナスまで行かせたい場合はこの行を消す
+
+        if (scoreText != null)
+        {
+            scoreText.text = "Score: " + score;
+        }
+
+        Debug.Log($"[HitDetector] ボムに接触！ -{bomb.penalty}点");
     }
 }
