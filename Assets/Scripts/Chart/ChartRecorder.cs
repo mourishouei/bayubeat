@@ -37,6 +37,12 @@ public class ChartRecorder : MonoBehaviour
     [Tooltip("人は少し遅れて叩きがち。記録時刻からこの秒数を引いて補正する（0.05〜0.1程度）。")]
     public float latencyCompensation = 0f;
 
+    [Header("テイク管理")]
+    [Tooltip("ONなら録音のたびに『元名_月日_時分.asset』として別保存し、元の譜面には一切触らない。\n何度録り直しても過去のテイクが残る。エディタ専用（ビルド版では無効）。")]
+    public bool saveAsNewTake = true;
+
+    private ChartData sourceChart; // saveAsNewTake時、Inspectorに刺さっている元のアセット
+
     // テンキーを3x3グリッドの並びへ対応させる
     private static readonly (Key key, int lane)[] NumpadMap = new (Key, int)[]
     {
@@ -64,6 +70,15 @@ public class ChartRecorder : MonoBehaviour
             enabled = false;
             return;
         }
+
+#if UNITY_EDITOR
+        if (saveAsNewTake)
+        {
+            // 元のアセットを守るため、複製に対して録音する（保存時に新アセットになる）
+            sourceChart = chart;
+            chart = Instantiate(sourceChart);
+        }
+#endif
 
         if (clearOnStart)
         {
@@ -172,9 +187,26 @@ public class ChartRecorder : MonoBehaviour
         chart.SortByTime();
 
 #if UNITY_EDITOR
-        EditorUtility.SetDirty(chart);
-        AssetDatabase.SaveAssets();
-        Debug.Log($"[ChartRecorder] 譜面を保存しました: {chart.notes.Count}個のノーツ → {chart.name}");
+        if (saveAsNewTake && sourceChart != null)
+        {
+            // 元アセットと同じフォルダに「元名_月日_時分.asset」で新規保存（重複時は自動連番）
+            string srcPath = AssetDatabase.GetAssetPath(sourceChart);
+            string dir = srcPath.Substring(0, srcPath.LastIndexOf('/'));
+            string path = AssetDatabase.GenerateUniqueAssetPath(
+                $"{dir}/{sourceChart.name}_{System.DateTime.Now:MMdd_HHmm}.asset");
+
+            AssetDatabase.CreateAsset(chart, path);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[ChartRecorder] 新テイクとして保存: {path}（{chart.notes.Count}個）。元の {sourceChart.name} は無変更。");
+
+            chart = sourceChart; // Inspectorの参照を元のアセットへ戻す
+        }
+        else
+        {
+            EditorUtility.SetDirty(chart);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[ChartRecorder] 譜面を保存しました: {chart.notes.Count}個のノーツ → {chart.name}");
+        }
 #else
         Debug.Log($"[ChartRecorder] 録音終了: {chart.notes.Count}個（ビルド版では自動保存されません）");
 #endif
