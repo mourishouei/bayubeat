@@ -15,7 +15,7 @@ MonoBehaviour:
   songName: "\u30B7\u30E3\u30A4\u30CB\u30F3\u30B0\u30B9\u30BF\u30FC"
   music: {fileID: 8300000, guid: 8887557caa7a7544398149030d075065, type: 3}
   bpm: 158
-  offset: 0.9799998
+  offset: 1.4199994
   notes:
   - time: 6.9333334
     lane: 0
@@ -31,7 +31,7 @@ MonoBehaviour:
     type: 0
   - time: 10.005333
     lane: 0
-    type: 0
+    type: 1
   - time: 10.752
     lane: 1
     type: 0
@@ -64,7 +64,7 @@ MonoBehaviour:
     type: 0
   - time: 18.133333
     lane: 1
-    type: 0
+    type: 1
   - time: 18.325333
     lane: 2
     type: 0
@@ -85,7 +85,7 @@ MonoBehaviour:
     type: 0
   - time: 22.72
     lane: 2
-    type: 0
+    type: 1
   - time: 23.424
     lane: 8
     type: 0
@@ -115,7 +115,7 @@ MonoBehaviour:
     type: 0
   - time: 29.888
     lane: 7
-    type: 0
+    type: 1
   - time: 30.272
     lane: 8
     type: 0
@@ -214,7 +214,7 @@ MonoBehaviour:
     type: 0
   - time: 51.754665
     lane: 5
-    type: 0
+    type: 1
   - time: 52.565334
     lane: 0
     type: 0
@@ -262,7 +262,7 @@ MonoBehaviour:
     type: 0
   - time: 61.418667
     lane: 6
-    type: 0
+    type: 1
   - time: 62.208
     lane: 5
     type: 0
@@ -289,7 +289,7 @@ MonoBehaviour:
     type: 0
   - time: 68.07467
     lane: 2
-    type: 0
+    type: 1
   - time: 69.248
     lane: 0
     type: 0
@@ -301,7 +301,7 @@ MonoBehaviour:
     type: 0
   - time: 71.104
     lane: 6
-    type: 0
+    type: 1
   - time: 72.29867
     lane: 8
     type: 0

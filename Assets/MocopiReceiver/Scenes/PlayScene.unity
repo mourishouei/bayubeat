@@ -1197,7 +1197,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChartPlayer
   countdown: {fileID: 572146781}
-  chart: {fileID: 11400000, guid: 2ec13a5787ebd884eb5fe2cef3a982bb, type: 2}
+  chart: {fileID: 11400000, guid: 628a56f697373844ab75d16617812ba3, type: 2}
   prefabs:
   - {fileID: 5995473896257231420, guid: 69aaba3951e668743ad5ad2f5810e751, type: 3}
   - {fileID: 5995473896257231420, guid: a9102e593c5cb95468b020bde8d530e5, type: 3}
