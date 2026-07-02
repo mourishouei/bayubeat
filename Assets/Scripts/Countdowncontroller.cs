@@ -11,6 +11,10 @@ using UnityEngine;
 /// タイミング: Play(bpm) で譜面のBPMを渡すと、1カウントの長さを拍から自動計算する。
 /// 3,2,1,GOが曲の拍に乗り、GOの瞬間＝曲の頭がピタッと決まる。
 ///
+/// ▼ 3Dディスプレイ(左右2画面)対応:
+/// labels に左ビュー用・右ビュー用の2枚のTextMeshProを登録すると、
+/// 同じ数字・同じ演出（ポップ・フェード・GO色）が両方に同時に出る。
+///
 /// 使い方:
 ///   countdown.OnCountdownFinished += BeginGame; // GOで呼ばれる
 ///   countdown.Play(chart.bpm);                  // PlayScene読み込み後に開始
@@ -18,8 +22,8 @@ using UnityEngine;
 public class CountdownController : MonoBehaviour
 {
     [Header("References")]
-    [Tooltip("数字を表示するTextMeshPro（大きく中央に配置）。旧UI Textを使うなら型を差し替え")]
-    [SerializeField] private TMP_Text label;
+    [Tooltip("数字を表示するTextMeshPro。3Dディスプレイ用に左右2枚あるなら両方入れる")]
+    [SerializeField] private TMP_Text[] labels;
 
     [Header("Timing")]
     [Tooltip("いくつから数えるか（3なら 3,2,1）")]
@@ -69,7 +73,17 @@ public class CountdownController : MonoBehaviour
             interval = 60f / bpm * Mathf.Max(1, beatsPerCount);
         }
         gameObject.SetActive(true);
-        if (label) baseColor = label.color;
+
+        // ラベル本来の色は先頭のラベルから拾う（左右とも同じ色で作っている前提）
+        baseColor = Color.white;
+        if (labels != null)
+        {
+            foreach (TMP_Text l in labels)
+            {
+                if (l != null) { baseColor = l.color; break; }
+            }
+        }
+
         StartCoroutine(Run());
     }
 
@@ -90,31 +104,38 @@ public class CountdownController : MonoBehaviour
         OnCountdownFinished?.Invoke();
 
         yield return new WaitForSeconds(goHold);
-        ResetLabel();
+        ResetLabels();
         gameObject.SetActive(false);
     }
 
+    /// <summary>登録された全ラベル（左右両画面）に同じ文字・色を出してアニメを走らせる。</summary>
     private void Show(string text, AudioClip clip, Color color, float duration)
     {
-        if (label)
+        bool hasAnyLabel = false;
+        if (labels != null)
         {
-            label.text = text;
-            label.color = color;
-            label.alpha = 1f;
+            foreach (TMP_Text l in labels)
+            {
+                if (l == null) continue;
+                l.text = text;
+                l.color = color;
+                l.alpha = 1f;
+                hasAnyLabel = true;
+            }
         }
+
         if (sfx && clip) sfx.PlayOneShot(clip);
 
-        if (label)
+        if (hasAnyLabel)
         {
             if (animRoutine != null) StopCoroutine(animRoutine);
             animRoutine = StartCoroutine(Animate(duration));
         }
     }
 
-    /// <summary>1カウントぶんのアニメ：ポップ（イーズアウト）＋後半フェードアウト。</summary>
+    /// <summary>1カウントぶんのアニメ：ポップ（イーズアウト）＋後半フェードアウト。全ラベルに同時適用。</summary>
     private IEnumerator Animate(float duration)
     {
-        Transform t = label.transform;
         float e = 0f;
         while (e < duration)
         {
@@ -125,29 +146,45 @@ public class CountdownController : MonoBehaviour
             {
                 float k = Mathf.Clamp01(e / punchTime);
                 float ease = 1f - (1f - k) * (1f - k); // ease-out quad
-                t.localScale = Vector3.one * Mathf.Lerp(punchScale, 1f, ease);
+                float scale = Mathf.Lerp(punchScale, 1f, ease);
+                foreach (TMP_Text l in labels)
+                {
+                    if (l != null) l.transform.localScale = Vector3.one * scale;
+                }
             }
 
             // フェード：カウント後半40%でスッと消える → 次の数字のポップが際立つ
             if (fadeOut)
             {
                 float fadeStart = duration * 0.6f;
-                label.alpha = (e < fadeStart)
+                float alpha = (e < fadeStart)
                     ? 1f
                     : 1f - Mathf.Clamp01((e - fadeStart) / (duration - fadeStart));
+                foreach (TMP_Text l in labels)
+                {
+                    if (l != null) l.alpha = alpha;
+                }
             }
 
             yield return null;
         }
-        t.localScale = Vector3.one;
+
+        foreach (TMP_Text l in labels)
+        {
+            if (l != null) l.transform.localScale = Vector3.one;
+        }
     }
 
-    /// <summary>次回のPlay()に備えてラベルを初期状態へ戻す。</summary>
-    private void ResetLabel()
+    /// <summary>次回のPlay()に備えて全ラベルを初期状態へ戻す。</summary>
+    private void ResetLabels()
     {
-        if (!label) return;
-        label.color = baseColor;
-        label.alpha = 1f;
-        label.transform.localScale = Vector3.one;
+        if (labels == null) return;
+        foreach (TMP_Text l in labels)
+        {
+            if (l == null) continue;
+            l.color = baseColor;
+            l.alpha = 1f;
+            l.transform.localScale = Vector3.one;
+        }
     }
 }
