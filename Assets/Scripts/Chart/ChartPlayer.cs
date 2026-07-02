@@ -80,7 +80,7 @@ public class ChartPlayer : MonoBehaviour
         if (countdown != null)
         {
             countdown.OnCountdownFinished += StartSong;
-            countdown.Play();
+            countdown.Play(chart != null ? chart.bpm : 0f); // BPMを渡すと拍に同期する
         }
         else
         {
