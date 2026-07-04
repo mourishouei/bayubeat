@@ -16,6 +16,7 @@ MonoBehaviour:
   music: {fileID: 8300000, guid: 8887557caa7a7544398149030d075065, type: 3}
   bpm: 158
   offset: 1.4199994
+  endTime: 101
   notes:
   - time: 6.9333334
     lane: 0

@@ -1,17 +1,23 @@
 using UnityEngine;
-using TMPro;
 
+/// <summary>
+/// 体の部位（手・足・頭）に付ける当たり判定。
+/// ノーツに触れたら、タイミングのズレを ScoreManager に渡して
+/// PERFECT/GREAT/GOOD/MISS の判定と加点をしてもらう。
+///
+/// 部位ごとのボーナス倍率は partMultiplier で設定する（ポスター仕様）。
+/// 例: 手=1.0 / 足=1.5 / 頭=2.0 （狙いにくい部位ほど高く）
+/// </summary>
 [RequireComponent(typeof(AudioSource))]
 public class HitDetector : MonoBehaviour
 {
-    public TextMeshProUGUI scoreText;
-    private static int score = 0; 
+    [Header("この部位のボーナス倍率（手1.0 / 足1.5 / 頭2.0 など）")]
+    public float partMultiplier = 1.0f;
 
     [Header("ヒット時に出すエフェクト")]
     public GameObject hitEffectPrefab;
-
-    [Header("この部位でヒットした時の獲得スコア")]
-    public int hitScore = 100;
+    [Tooltip("PERFECT時はエフェクトをこの倍率で特大表示する（ポスター仕様）")]
+    public float perfectEffectScale = 2.5f;
 
     [Header("ヒットと判定する部位の最低速度")]
     public float minHitVelocity = 0.2f; //腕を振った時の速度は大体こんくらい。
@@ -25,19 +31,6 @@ public class HitDetector : MonoBehaviour
 
     void Start()
     {
-        // static変数はシーンをまたいでも値が保持されるため、
-        // ゲーム開始時にスコアが前回のままにならないようリセットします
-        if (score != 0)
-        {
-            score = 0;
-        }
-
-        // ゲーム開始時に点数を表示
-        if (scoreText != null)
-        {
-            scoreText.text = "Score: " + score;
-        }
-
         // ▼ 自分の体についているスピーカーを取得。無ければ自動で付ける
         audioSource = GetComponent<AudioSource>();
         if (audioSource == null)
@@ -58,51 +51,71 @@ public class HitDetector : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Target"))
+        if (!other.CompareTag("Target")) return;
+
+        // ▼ とげとげボール（ボム）かどうかを最初に調べる
+        // 子のモデル側のコライダーに当たっても拾えるよう、親までさかのぼって探す
+        BombNote bomb = other.GetComponentInParent<BombNote>();
+        if (bomb != null)
         {
-            // ▼▼▼ 追加：とげとげボール（ボム）かどうかを最初に調べる ▼▼▼
-            // 子のモデル側のコライダーに当たっても拾えるよう、親までさかのぼって探す
-            BombNote bomb = other.GetComponentInParent<BombNote>();
-            if (bomb != null)
-            {
-                HitBomb(bomb, other);
-                return; // ボムを処理したら、通常の加点処理には進まない
-            }
-            // ▲▲▲ 追加ここまで ▲▲▲
-
-            // 動かしている部位（このスクリプトがついているオブジェクト）の速度の大きさを計算
-            float partSpeed = currentVelocity.magnitude;
-            
-            // デバッグ用に部位の速度をコンソールに表示
-            Debug.Log($"ヒット時の部位の速度: {partSpeed}");
-
-            // 部位の速度が設定した最低速度未満（そっと触れただけ）ならヒット判定にしない
-            if (partSpeed < minHitVelocity)
-            {
-                return; // ここで処理を抜ける
-            }
-
-            // エフェクトを生成（触れた相手の位置に生成します）
-            if (hitEffectPrefab != null)
-            {
-                GameObject effect = Instantiate(hitEffectPrefab, other.transform.position, Quaternion.identity);
-                Destroy(effect, 1.0f); // 1秒後にエフェクトを自動で消す
-            }
-
-            // ▼ 的を消す前に音を鳴らす！
-            if (audioSource != null && hitSound != null)
-            {
-                audioSource.PlayOneShot(hitSound);
-            }
-
-            Destroy(other.gameObject); // 飛んできた物体を消す
-            score += hitScore; // 設定された点数をプラスする
-            
-            if (scoreText != null)
-            {
-                scoreText.text = "Score: " + score; 
-            }
+            HitBomb(bomb, other);
+            return; // ボムを処理したら、通常の加点処理には進まない
         }
+
+        // 部位の速度が設定した最低速度未満（そっと触れただけ）ならヒット判定にしない
+        float partSpeed = currentVelocity.magnitude;
+        if (partSpeed < minHitVelocity)
+        {
+            return;
+        }
+
+        // ▼ タイミング判定。譜面再生中のノーツは NoteInfo に判定時刻を持っている
+        NoteInfo info = other.GetComponentInParent<NoteInfo>();
+        double timingError = 0.0;
+
+        if (info != null && Conductor.Instance != null && Conductor.Instance.IsPlaying)
+        {
+            if (info.Judged) return; // すでにMISS確定済みなどは二重処理しない
+
+            timingError = Conductor.Instance.SongPosition - info.targetTime;
+
+            // 早すぎる接触（GOODの範囲にすら入っていない）は無視してノーツを残す。
+            // 判定時刻が近づいてから触り直せばちゃんと判定される
+            float goodWindow = (ScoreManager.Instance != null) ? ScoreManager.Instance.GoodWindow : 0.1f;
+            if (timingError < -goodWindow)
+            {
+                return;
+            }
+
+            info.MarkJudged();
+        }
+
+        // 判定と加点はScoreManagerに任せる（無いシーンでは満点扱いで鳴らすだけ）
+        ScoreManager.Judgment judgment = ScoreManager.Judgment.Perfect;
+        if (ScoreManager.Instance != null)
+        {
+            judgment = ScoreManager.Instance.RegisterHit(timingError, partMultiplier);
+        }
+
+        // エフェクト。PERFECTだけ特大（ポスター仕様）
+        if (hitEffectPrefab != null && judgment != ScoreManager.Judgment.Miss)
+        {
+            GameObject effect = Instantiate(hitEffectPrefab, other.transform.position, Quaternion.identity);
+            if (judgment == ScoreManager.Judgment.Perfect)
+            {
+                effect.transform.localScale *= perfectEffectScale;
+            }
+            Destroy(effect, 1.0f);
+        }
+
+        // ▼ 的を消す前に音を鳴らす！
+        if (audioSource != null && hitSound != null && judgment != ScoreManager.Judgment.Miss)
+        {
+            audioSource.PlayOneShot(hitSound);
+        }
+
+        // ノーツ本体を消す（NoteInfoがルートに付いているのでルートごと）
+        Destroy(info != null ? info.gameObject : other.gameObject);
     }
 
     /// <summary>
@@ -125,14 +138,11 @@ public class HitDetector : MonoBehaviour
             audioSource.PlayOneShot(bomb.explodeSound);
         }
 
-        // ボム本体を消して減点
+        // ボム本体を消して減点（コンボも切れる）
         Destroy(bomb.gameObject); // ルートごと消す（otherが子のコライダーでも全体が消える）
-        score -= bomb.penalty;
-        if (score < 0) score = 0; // スコアをマイナスまで行かせたい場合はこの行を消す
-
-        if (scoreText != null)
+        if (ScoreManager.Instance != null)
         {
-            scoreText.text = "Score: " + score;
+            ScoreManager.Instance.RegisterBomb(bomb.penalty);
         }
 
         Debug.Log($"[HitDetector] ボムに接触！ -{bomb.penalty}点");

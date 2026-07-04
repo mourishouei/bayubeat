@@ -24,8 +24,17 @@ public class Conductor : MonoBehaviour
     /// <summary>曲が再生中か</summary>
     public bool IsPlaying { get; private set; }
 
+    /// <summary>曲が終わった瞬間に発火（リザルト表示などに使える）</summary>
+    public event System.Action OnSongFinished;
+
+    [Tooltip("途中終了(endTime指定)のとき、何秒かけてフェードアウトするか")]
+    public float fadeOutSeconds = 1.5f;
+
     private AudioSource audioSource;
     private double dspSongStartTime; // 曲を鳴らし始めた瞬間のdspTime
+    private double playEndTime;      // この秒数で曲を終える（0なら最後まで）
+    private float baseVolume = 1f;   // フェード前の音量
+    private bool finishedNotified;   // OnSongFinishedの二重発火防止
 
     void Awake()
     {
@@ -43,8 +52,17 @@ public class Conductor : MonoBehaviour
     }
 
     /// <summary>指定の曲を頭から再生し、時計を0から動かし始める。</summary>
-    public void Play(AudioClip clip)
+    public void Play(AudioClip clip) => Play(clip, 0.0);
+
+    /// <summary>
+    /// 指定の曲を頭から再生する。endTimeを指定(>0)すると、
+    /// その秒数でフェードアウトして曲を終える（「1番まで」用）。
+    /// </summary>
+    public void Play(AudioClip clip, double endTime)
     {
+        playEndTime = endTime;
+        finishedNotified = false;
+
         if (clip != null)
         {
             audioSource.clip = clip;
@@ -57,12 +75,14 @@ public class Conductor : MonoBehaviour
         }
 
         // dspTimeを基準に開始時刻を記録してから再生する
+        baseVolume = audioSource.volume;
         dspSongStartTime = AudioSettings.dspTime;
         audioSource.Play();
         IsPlaying = true;
         SongPosition = 0.0;
 
-        Debug.Log($"[Conductor] ▶ 再生開始: clip={audioSource.clip.name}, volume={audioSource.volume}, mute={audioSource.mute}");
+        Debug.Log($"[Conductor] ▶ 再生開始: clip={audioSource.clip.name}, volume={audioSource.volume}, mute={audioSource.mute}" +
+                  (playEndTime > 0 ? $", {playEndTime:F1}秒で終了予定" : ""));
     }
 
     public void Stop()
@@ -78,10 +98,40 @@ public class Conductor : MonoBehaviour
         // 経過したdspTimeから、曲の頭を0とした現在位置を求める
         SongPosition = AudioSettings.dspTime - dspSongStartTime;
 
-        // 曲が終わったら停止扱いにする
+        // ▼ 途中終了(endTime指定)：残り時間に応じてフェードアウトし、時間が来たら止める
+        if (playEndTime > 0)
+        {
+            double remain = playEndTime - SongPosition;
+            if (remain <= 0)
+            {
+                FinishSong();
+                return;
+            }
+            if (remain < fadeOutSeconds)
+            {
+                audioSource.volume = baseVolume * (float)(remain / fadeOutSeconds);
+            }
+        }
+
+        // 曲が最後まで鳴り終わったら停止扱いにする
         if (!audioSource.isPlaying && SongPosition > 0.1)
         {
-            IsPlaying = false;
+            FinishSong();
+        }
+    }
+
+    /// <summary>曲の終わり処理（自然終了・途中終了の両方から呼ばれる）。</summary>
+    void FinishSong()
+    {
+        audioSource.Stop();
+        audioSource.volume = baseVolume; // 次回のために音量を戻す
+        IsPlaying = false;
+
+        if (!finishedNotified)
+        {
+            finishedNotified = true;
+            Debug.Log("[Conductor] ■ 曲終了");
+            OnSongFinished?.Invoke();
         }
     }
 }
