@@ -91,10 +91,10 @@ public class ChartPlayer : MonoBehaviour
     /// <summary>Conductorに曲を渡して再生開始。カウントダウンのGOで呼ばれる。</summary>
     void StartSong()
     {
-        // Conductorに曲を渡して再生してもらう（Conductor側のplayOnStartでもよい）
+        // Conductorに曲を渡して再生してもらう。endTime指定があればそこでフェード終了（「1番まで」）
         if (Conductor.Instance != null && chart != null && chart.music != null)
         {
-            Conductor.Instance.Play(chart.music);
+            Conductor.Instance.Play(chart.music, chart.endTime);
         }
     }
 
@@ -131,6 +131,14 @@ public class ChartPlayer : MonoBehaviour
         while (nextNoteIndex < chart.notes.Count)
         {
             NoteData note = chart.notes[nextNoteIndex];
+
+            // 曲の終了秒より後のノーツは出さない（「1番まで」対応）
+            if (chart.endTime > 0f && note.time + chart.offset > chart.endTime)
+            {
+                nextNoteIndex++;
+                continue;
+            }
+
             double spawnTime = note.time + chart.offset - TravelTime;
 
             if (songPos < spawnTime) break; // この先はまだ時刻が来ていない
@@ -183,6 +191,14 @@ public class ChartPlayer : MonoBehaviour
         {
             mover.speed = noteSpeed;
         }
+
+        // 判定時刻を書き込む。HitDetectorがこれを見てPERFECT/GREAT/GOODを決める
+        NoteInfo info = obj.GetComponent<NoteInfo>();
+        if (info == null)
+        {
+            info = obj.AddComponent<NoteInfo>();
+        }
+        info.targetTime = note.time + chart.offset;
     }
 
     /// <summary>3x3グリッドの9つの出現位置を計算する（Spawnerと同一ロジック）。</summary>

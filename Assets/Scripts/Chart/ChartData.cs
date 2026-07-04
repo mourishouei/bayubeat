@@ -41,6 +41,9 @@ public class ChartData : ScriptableObject
     [Tooltip("曲が実際に鳴り始めるまでの無音などを補正する秒数。判定時刻に一律で足される。")]
     public float offset = 0f;
 
+    [Tooltip("曲をここで終える秒数（フェードアウトして停止）。0なら最後まで再生。\n「1番まで」にしたいときは1番が終わる秒数を入れる。これ以降のノーツも出なくなる。")]
+    public float endTime = 0f;
+
     [Header("ノーツ列（time順に並んでいるのが望ましい）")]
     public List<NoteData> notes = new List<NoteData>();
 
