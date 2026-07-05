@@ -15,7 +15,7 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.10390522, g: 0.09371662, b: 0.24528301, a: 1}
+  m_FogColor: {r: 0.105882354, g: 0.09411765, b: 0.24705882, a: 1}
   m_FogMode: 2
   m_FogDensity: 0.0796
   m_LinearFogStart: 0
@@ -676,7 +676,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
+  m_BackGroundColor: {r: 0.105882354, g: 0.09411765, b: 0.24705882, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -1917,7 +1917,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
+  m_BackGroundColor: {r: 0.105882354, g: 0.09411765, b: 0.24705882, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -1990,10 +1990,10 @@ MonoBehaviour:
   eyeSeparation: 0.063
   convergenceDistance: 7
   setSideBySideViewports: 0
-  applyBackgroundColor: 0
-  backgroundColor: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
+  applyBackgroundColor: 1
+  backgroundColor: {r: 0.105882354, g: 0.09411765, b: 0.24705882, a: 1}
   enableFog: 1
-  fogColor: {r: 0.10390522, g: 0.09371662, b: 0.24528301, a: 1}
+  fogColor: {r: 0.105882354, g: 0.09411765, b: 0.24705882, a: 1}
   fogDensity: 0.0796
 --- !u!1 &1037606619
 GameObject:
@@ -3150,6 +3150,65 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!1 &2043751201
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2043751202}
+  - component: {fileID: 2043751203}
+  m_Layer: 0
+  m_Name: DepthScenery
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2043751202
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2043751201}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.2, z: -3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2043751203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2043751201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66d295cc4e4b4b1e9e89b34565cb082f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DepthScenery
+  startDistance: 8
+  endDistance: 38
+  width: 6
+  height: 4
+  floorOffsetY: -1.2
+  railCount: 5
+  railThickness: 0.05
+  ringInterval: 5
+  ringThickness: 0.08
+  accentEvery: 2
+  sidePillars: 1
+  pillarThickness: 0.12
+  baseColor: {r: 0.25, g: 0.3, b: 0.6, a: 1}
+  accentColor: {r: 0.2, g: 0.8, b: 0.9, a: 1}
+  emissionIntensity: 0.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -3167,3 +3226,4 @@ SceneRoots:
   - {fileID: 812806042}
   - {fileID: 140024815}
   - {fileID: 627548625}
+  - {fileID: 2043751202}
