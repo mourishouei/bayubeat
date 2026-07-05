@@ -75,6 +75,12 @@ public class ScoreManager : MonoBehaviour
         Score = 0;
         Combo = 0;
         MaxCombo = 0;
+
+        // 画面赤フラッシュ用。シーンに無ければ自動で付ける（手配線不要）
+        if (DamageFlash.Instance == null)
+        {
+            gameObject.AddComponent<DamageFlash>();
+        }
     }
 
     void Start()
@@ -126,7 +132,7 @@ public class ScoreManager : MonoBehaviour
         ShowJudgment("MISS", missColor);
     }
 
-    /// <summary>とげボール接触。減点してコンボも切れる。</summary>
+    /// <summary>とげボール接触。減点してコンボも切れる。画面を赤くフラッシュ。</summary>
     public void RegisterBomb(int penalty)
     {
         Score -= penalty;
@@ -135,6 +141,12 @@ public class ScoreManager : MonoBehaviour
         UpdateScoreUI();
         UpdateComboUI();
         ShowJudgment("BOMB!", bombColor);
+
+        // 画面全体を一瞬赤く（文字が見えなくても「やられた」と分かる）
+        if (DamageFlash.Instance != null)
+        {
+            DamageFlash.Instance.Flash(bombColor);
+        }
     }
 
     // ---------- 表示まわり ----------
