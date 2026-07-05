@@ -739,7 +739,7 @@ MonoBehaviour:
   perfectEffectScale: 2.5
   greatEffectScale: 1.6
   goodEffectScale: 1
-  minHitVelocity: 0
+  minHitVelocity: 0.5
   hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &522702425
 SphereCollider:
@@ -876,7 +876,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 5, y: 5, z: 0.2}
   m_Center: {x: 0, y: 0, z: 0}
@@ -1340,7 +1340,7 @@ MonoBehaviour:
   hitPoint: {fileID: 816067133}
   noteSpeed: 5
   hitDistance: 20
-  enableLiveCalibration: 0
+  enableLiveCalibration: 1
   offsetNudgeStep: 0.02
 --- !u!1 &910000001
 GameObject:
@@ -2296,7 +2296,7 @@ MonoBehaviour:
   perfectEffectScale: 2.5
   greatEffectScale: 1.6
   goodEffectScale: 1
-  minHitVelocity: 0.2
+  minHitVelocity: 0.5
   hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &1154624902
 SphereCollider:
