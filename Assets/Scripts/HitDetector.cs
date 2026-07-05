@@ -14,10 +14,14 @@ public class HitDetector : MonoBehaviour
     [Header("この部位のボーナス倍率（手1.0 / 足1.5 / 頭2.0 など）")]
     public float partMultiplier = 1.0f;
 
-    [Header("ヒット時に出すエフェクト")]
+    [Header("ヒット時に出すエフェクト（判定ごとに大きさ・色が変わる）")]
     public GameObject hitEffectPrefab;
-    [Tooltip("PERFECT時はエフェクトをこの倍率で特大表示する（ポスター仕様）")]
+    [Tooltip("PERFECT時のエフェクト倍率。派手に（ポスター仕様）")]
     public float perfectEffectScale = 2.5f;
+    [Tooltip("GREAT時のエフェクト倍率")]
+    public float greatEffectScale = 1.6f;
+    [Tooltip("GOOD時のエフェクト倍率。控えめ")]
+    public float goodEffectScale = 1.0f;
 
     [Header("ヒットと判定する部位の最低速度")]
     public float minHitVelocity = 0.2f; //腕を振った時の速度は大体こんくらい。
@@ -97,16 +101,8 @@ public class HitDetector : MonoBehaviour
             judgment = ScoreManager.Instance.RegisterHit(timingError, partMultiplier);
         }
 
-        // エフェクト。PERFECTだけ特大（ポスター仕様）
-        if (hitEffectPrefab != null && judgment != ScoreManager.Judgment.Miss)
-        {
-            GameObject effect = Instantiate(hitEffectPrefab, other.transform.position, Quaternion.identity);
-            if (judgment == ScoreManager.Judgment.Perfect)
-            {
-                effect.transform.localScale *= perfectEffectScale;
-            }
-            Destroy(effect, 1.0f);
-        }
+        // ヒットエフェクト（判定ごとに大きさ・色を変えて爽快感を出す）
+        SpawnHitEffect(judgment, other.transform.position);
 
         // ▼ 的を消す前に音を鳴らす！
         if (audioSource != null && hitSound != null && judgment != ScoreManager.Judgment.Miss)
@@ -116,6 +112,54 @@ public class HitDetector : MonoBehaviour
 
         // ノーツ本体を消す（NoteInfoがルートに付いているのでルートごと）
         Destroy(info != null ? info.gameObject : other.gameObject);
+    }
+
+    /// <summary>
+    /// 判定に応じて大きさ・色を変えたヒットエフェクトを出す。
+    /// 色はScoreManagerの判定色（perfect/great/good）を流用して統一感を出す。
+    /// PERFECT=大きく金色、GREAT=中くらい緑、GOOD=控えめ青。
+    /// </summary>
+    void SpawnHitEffect(ScoreManager.Judgment judgment, Vector3 pos)
+    {
+        if (hitEffectPrefab == null || judgment == ScoreManager.Judgment.Miss) return;
+
+        GameObject effect = Instantiate(hitEffectPrefab, pos, Quaternion.identity);
+
+        float scale = judgment switch
+        {
+            ScoreManager.Judgment.Perfect => perfectEffectScale,
+            ScoreManager.Judgment.Great => greatEffectScale,
+            _ => goodEffectScale,
+        };
+        effect.transform.localScale *= scale;
+
+        // 判定色でパーティクルを染める（無ければRendererの色を変える）
+        Color tint = EffectColor(judgment);
+        ParticleSystem ps = effect.GetComponentInChildren<ParticleSystem>();
+        if (ps != null)
+        {
+            ParticleSystem.MainModule main = ps.main;
+            main.startColor = tint;
+        }
+        else
+        {
+            Renderer rend = effect.GetComponentInChildren<Renderer>();
+            if (rend != null) rend.material.color = tint;
+        }
+
+        Destroy(effect, 1.0f);
+    }
+
+    /// <summary>判定に対応する色をScoreManagerから取得する。</summary>
+    Color EffectColor(ScoreManager.Judgment judgment)
+    {
+        if (ScoreManager.Instance == null) return Color.white;
+        return judgment switch
+        {
+            ScoreManager.Judgment.Perfect => ScoreManager.Instance.perfectColor,
+            ScoreManager.Judgment.Great => ScoreManager.Instance.greatColor,
+            _ => ScoreManager.Instance.goodColor,
+        };
     }
 
     /// <summary>
