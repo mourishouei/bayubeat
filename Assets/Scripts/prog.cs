@@ -16,14 +16,38 @@ public class prog : MonoBehaviour
     [Tooltip("カメラにこの距離まで近づいたら完全に透明になる")]
     public float fadeEndDistance = 1.0f;
 
+    [Header("出現のなじませ（奥で急に湧いて見えないように）")]
+    [Tooltip("出現からこの秒数かけて拡大しながら現れる。0でオフ。\nアルファではなくスケールで馴染ませるので透明マテリアルへの切替が不要")]
+    public float spawnGrowSeconds = 0.25f;
+
+    [Header("床影（ノーツの真下に同色の光だまりを落とす）")]
+    [Tooltip("床のレール・リングという「奥行きの物差し」の上を影が走るので、\nノーツの距離がひと目で分かるようになる")]
+    public bool showFloorShadow = true;
+    [Tooltip("影を置く床の高さ（ワールドY）")]
+    public float shadowFloorY = 0f;
+    public float shadowSize = 0.6f;
+    [Tooltip("影の濃さ")]
+    [Range(0f, 1f)]
+    public float shadowAlpha = 0.35f;
+
     private Vector3 startPosition;
     private Renderer rend;
     private Color baseColor;        // 発現時に決めた色（アルファ操作の元）
     private bool fadeModeEnabled;   // マテリアルを透明対応に切り替えたか
+    private Vector3 baseScale;      // 出現なじませで戻す元の大きさ
+    private float age;              // 出現からの経過秒数
+    private NoteShadow floorShadow; // 真下を追いかける床影（ノーツが消えると自動で消える）
 
     void Start()
     {
         startPosition = transform.position;
+
+        // 出現なじませ：大きさ0から始めて、Updateで元の大きさまで育てる
+        baseScale = transform.localScale;
+        if (spawnGrowSeconds > 0f)
+        {
+            transform.localScale = Vector3.zero;
+        }
 
         rend = GetComponent<Renderer>();
         if (rend != null)
@@ -40,10 +64,27 @@ public class prog : MonoBehaviour
                 rend.material.SetColor("_EmissionColor", c * emissionIntensity);
             }
         }
+
+        // 床影：ノーツと同色の光だまりを真下に落とす
+        if (showFloorShadow)
+        {
+            Color shadowColor = (rend != null) ? baseColor : Color.white; // レンダラーが無い構成でも一応出す
+            shadowColor.a = shadowAlpha;
+            floorShadow = NoteShadow.Create(transform, shadowColor, shadowFloorY, shadowSize);
+        }
     }
 
     void Update()
     {
+        // 出現なじませ：イーズアウトで元の大きさへ（遠くのフォグの中からすっと現れる）
+        if (spawnGrowSeconds > 0f && age < spawnGrowSeconds)
+        {
+            age += Time.deltaTime;
+            float t = Mathf.Clamp01(age / spawnGrowSeconds);
+            t = 1f - (1f - t) * (1f - t);
+            transform.localScale = baseScale * t;
+        }
+
         // 前に飛ぶ
         transform.Translate(Vector3.forward * speed * Time.deltaTime);
 
@@ -86,6 +127,9 @@ public class prog : MonoBehaviour
 
     void ApplyAlpha(float alpha)
     {
+        // 床影もノーツのフェードに合わせて薄くする
+        if (floorShadow != null) floorShadow.SetAlpha(alpha);
+
         if (rend == null) return;
 
         if (alpha >= 1f)

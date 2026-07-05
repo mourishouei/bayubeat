@@ -23,6 +23,10 @@ public class HitDetector : MonoBehaviour
     [Tooltip("GOOD時のエフェクト倍率。控えめ")]
     public float goodEffectScale = 1.0f;
 
+    [Header("PERFECT時のご褒美演出")]
+    [Tooltip("PERFECTのとき、光の破片を視聴者側へ飛ばす。\n判定点は画面面より手前なので、立体視ディスプレイで一番飛び出して見える瞬間になる")]
+    public bool perfectPopOutBurst = true;
+
     [Header("ヒットと判定する部位の最低速度")]
     public float minHitVelocity = 0.2f; //腕を振った時の速度は大体こんくらい。
 
@@ -121,6 +125,12 @@ public class HitDetector : MonoBehaviour
     /// </summary>
     void SpawnHitEffect(ScoreManager.Judgment judgment, Vector3 pos)
     {
+        // PERFECTのご褒美：光の破片が画面から手前へ飛び出す（プレハブ不要のコード生成）
+        if (perfectPopOutBurst && judgment == ScoreManager.Judgment.Perfect)
+        {
+            PopOutBurst.Spawn(pos, EffectColor(judgment));
+        }
+
         if (hitEffectPrefab == null || judgment == ScoreManager.Judgment.Miss) return;
 
         GameObject effect = Instantiate(hitEffectPrefab, pos, Quaternion.identity);

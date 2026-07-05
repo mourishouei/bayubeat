@@ -10,10 +10,18 @@ using UnityEngine;
 /// ・床レール　…進行方向に伸びる長い線。視差の勾配そのものを作る
 /// ・リング　　…等間隔の四角い枠。距離のスケール感とノーツの接近速度の目安になる
 /// ・側面の柱　…リングの中間に置き、画面端の奥行きを埋める
+/// ・浮遊する塵…トンネル空間に漂う光の粒。近い粒ほど視差が大きく、
+/// 　　　　　　　連続的な奥行きの層を作る（立体視で特に効く）
+///
+/// さらにアクセント色のリングは、曲の拍に合わせて発光が明滅する
+/// （ConductorのSongPositionに同期。BPMはChartPlayerの譜面から自動取得）。
 ///
 /// 【立体視での配置ルール】
 /// ・startDistance は StereoRig の convergenceDistance（画面面）より奥にする。
 ///   画面面より手前の背景は飛び出して見え、画面端で切れると立体感が壊れる（ウィンドウ違反）。
+///   ただし床レールだけは例外で、railStartDistance でカメラの後ろまで伸ばしてよい。
+///   地面が画面の「下端」で切れるのは自然に見え（左右端の見切れと違い違和感が出にくい）、
+///   足元から奥まで続く1本の線が最強の奥行き手がかりになる。
 /// ・ringInterval は細かくしすぎない（3m以上推奨）。細かい等間隔の繰り返しは
 ///   左右の目が隣のパターンを誤って融合し（壁紙効果）、奥行きが破綻する。
 /// ・明るさは控えめに。裸眼立体視はクロストーク（反対の目への映像の漏れ）があり、
@@ -45,6 +53,8 @@ public class DepthScenery : MonoBehaviour
     [Range(0, 15)]
     public int railCount = 5;
     public float railThickness = 0.05f;
+    [Tooltip("レールの手前側の端(m)。0でカメラの真下、マイナスでカメラの後ろから始まり、\n画面の下端で見切れるまで伸びる（Beat Saberの床ライン風）。\n床は画面下端で切れても自然に見えるので、リングと違い画面面より手前に出してよい")]
+    public float railStartDistance = -2f;
 
     [Header("リング（等間隔の四角い枠）")]
     [Tooltip("リングの間隔。細かい等間隔は壁紙効果を起こすので3m以上を推奨")]
@@ -52,6 +62,9 @@ public class DepthScenery : MonoBehaviour
     public float ringThickness = 0.08f;
     [Tooltip("何個ごとにアクセント色のリングにするか（0でアクセント無し）")]
     public int accentEvery = 2;
+    [Tooltip("startDistanceより手前に追加で置くリングの数。画面面より手前＝飛び出して見える。\n近すぎると横・上の枠は視界の外になり、床を横切る線として見える")]
+    [Range(0, 3)]
+    public int extraNearRings = 1;
 
     [Header("側面の柱（リングとリングの中間に置く）")]
     public bool sidePillars = true;
@@ -64,11 +77,36 @@ public class DepthScenery : MonoBehaviour
     [Range(0f, 2f)]
     public float emissionIntensity = 0.5f;
 
+    [Header("浮遊する塵（多層の奥行き手がかり）")]
+    public bool enableDust = true;
+    [Tooltip("粒の数。多いほど奥行きの層が増えるが、ノーツより目立たない程度に")]
+    [Range(0, 2000)]
+    public int dustCount = 400;
+    [Tooltip("粒の大きさの範囲(m)。小さな粒の集まりの方が距離の比較がしやすい")]
+    public float dustSizeMin = 0.01f;
+    public float dustSizeMax = 0.06f;
+    [Tooltip("粒の色。加算合成なのでアルファ＝明るさ")]
+    public Color dustColor = new Color(0.6f, 0.7f, 1.0f, 0.6f);
+    [Tooltip("粒がゆらゆら漂う動きの強さ。動きの視差も奥行きの手がかりになる")]
+    [Range(0f, 1f)]
+    public float dustWander = 0.15f;
+
+    [Header("拍に合わせたアクセントリングの明滅")]
+    public bool pulseOnBeat = true;
+    [Tooltip("拍のBPM。0ならChartPlayerの譜面から自動取得（それも無ければ120）")]
+    public float bpm = 0f;
+    [Tooltip("拍頭で発光をどれだけ持ち上げるか（emissionIntensityへの上乗せ量）")]
+    [Range(0f, 2f)]
+    public float pulseStrength = 0.6f;
+
     // 生成物はこの名前の子オブジェクトの下にまとめる（Clearで名前を頼りに消す）
     const string RootName = "Generated";
 
     Material baseMat;
     Material accentMat;
+
+    // 明滅に使うBPM（Startで一度だけ解決する）
+    float resolvedBpm;
 
     void Awake()
     {
@@ -76,6 +114,39 @@ public class DepthScenery : MonoBehaviour
         {
             Regenerate();
         }
+    }
+
+    void Start()
+    {
+        // BPMを解決：手動指定 ＞ ChartPlayerの譜面 ＞ 既定値120
+        resolvedBpm = bpm;
+        if (resolvedBpm <= 0f)
+        {
+            ChartPlayer player = FindAnyObjectByType<ChartPlayer>();
+            if (player != null && player.chart != null)
+            {
+                resolvedBpm = player.chart.bpm;
+            }
+        }
+        if (resolvedBpm <= 0f)
+        {
+            resolvedBpm = 120f;
+        }
+    }
+
+    void Update()
+    {
+        if (!pulseOnBeat || accentMat == null) return;
+
+        // 曲の再生中はConductorの正確な時計に同期し、待機中は普通の時間で明滅を続ける
+        double t = (Conductor.Instance != null && Conductor.Instance.IsPlaying)
+            ? Conductor.Instance.SongPosition
+            : Time.timeAsDouble;
+
+        // 拍の頭(phase=0)で最も明るく、次の拍まで指数減衰する「ドッ…ドッ…」という光り方
+        float phase = (float)((t * resolvedBpm / 60.0) % 1.0);
+        float pulse = Mathf.Exp(-5f * phase);
+        accentMat.SetColor("_EmissionColor", accentColor * (emissionIntensity + pulseStrength * pulse));
     }
 
     [ContextMenu("生成し直す（エディタ確認用）")]
@@ -116,15 +187,24 @@ public class DepthScenery : MonoBehaviour
 
         BuildRails(root, far);
         BuildRingsAndPillars(root, safeInterval, far);
+        if (enableDust)
+        {
+            BuildDust(root, far);
+        }
     }
 
-    /// <summary>床レール：進行方向に伸びる長い線。左右の目で傾きがズレて見え、視差の勾配を作る。</summary>
+    /// <summary>
+    /// 床レール：進行方向に伸びる長い線。左右の目で傾きがズレて見え、視差の勾配を作る。
+    /// リングと違い railStartDistance からカメラの後ろまで伸ばし、
+    /// 画面の下端で見切れさせる（＝床が足元まで続いて見える。Beat Saberの床ライン風）。
+    /// </summary>
     void BuildRails(Transform root, float far)
     {
         if (railCount <= 0) return;
 
-        float length = far - startDistance;
-        float centerZ = (startDistance + far) * 0.5f;
+        float near = Mathf.Min(railStartDistance, far - 0.1f); // 奥端より手前にある保険
+        float length = far - near;
+        float centerZ = (near + far) * 0.5f;
 
         for (int i = 0; i < railCount; i++)
         {
@@ -139,15 +219,25 @@ public class DepthScenery : MonoBehaviour
         }
     }
 
-    /// <summary>リング：等間隔の四角い枠。柱はリングの中間に置いて奥行きの目盛りを倍にする。</summary>
+    /// <summary>
+    /// リング：等間隔の四角い枠。柱はリングの中間に置いて奥行きの目盛りを倍にする。
+    /// extraNearRings の分だけ startDistance より手前（画面面より手前＝飛び出し側）にも置く。
+    /// インデックス0＝startDistance のリングを基準に手前をマイナスで数えるので、
+    /// 手前リングを増減してもアクセント色の並びは変わらない。
+    /// </summary>
     void BuildRingsAndPillars(Transform root, float interval, float far)
     {
         float centerY = floorOffsetY + height * 0.5f;
-        int index = 0;
 
-        for (float z = startDistance; z <= far + 0.01f; z += interval, index++)
+        for (int index = -Mathf.Max(0, extraNearRings); ; index++)
         {
-            Material mat = (accentEvery > 0 && index % accentEvery == 0) ? accentMat : baseMat;
+            float z = startDistance + index * interval;
+            if (z > far + 0.01f) break;
+            if (z < 0.5f) continue; // カメラの真上や後ろには置かない（保険）
+
+            // 負のindexでも正しく判定できるよう正規化した剰余を使う
+            bool isAccent = accentEvery > 0 && ((index % accentEvery) + accentEvery) % accentEvery == 0;
+            Material mat = isAccent ? accentMat : baseMat;
 
             // 上下の横バー
             Vector3 hScale = new Vector3(width + ringThickness, ringThickness, ringThickness);
@@ -168,6 +258,58 @@ public class DepthScenery : MonoBehaviour
                 CreateBar(root, $"Pillar_{index}_Right", new Vector3(width * 0.5f, centerY, pz), pScale, baseMat);
             }
         }
+    }
+
+    /// <summary>
+    /// 浮遊する塵：トンネル空間全体に薄光る粒を漂わせる。
+    /// あらゆる距離に粒が散らばるので「近い粒は視差が大きく、遠い粒は小さい」という
+    /// 連続的な奥行きの層ができる。リングのような離散的な目盛りより滑らかな手がかりになる。
+    /// </summary>
+    void BuildDust(Transform root, float far)
+    {
+        GameObject go = new GameObject("Dust");
+        go.transform.SetParent(root, false);
+        // トンネルの中心（奥行きの真ん中・断面の中心）に置き、箱形の発生範囲を全体に広げる
+        go.transform.localPosition = new Vector3(0f, floorOffsetY + height * 0.5f, (startDistance + far) * 0.5f);
+
+        ParticleSystem ps = go.AddComponent<ParticleSystem>();
+
+        const float lifetime = 20f; // 1粒の寿命。長めにして空間に留まらせる
+        ParticleSystem.MainModule main = ps.main;
+        main.loop = true;
+        main.prewarm = true; // 開始した瞬間から空間に粒が満ちているように
+        main.startLifetime = lifetime;
+        main.startSpeed = 0f;
+        main.startSize = new ParticleSystem.MinMaxCurve(dustSizeMin, dustSizeMax);
+        // 明るさをばらつかせる（暗い粒と明るい粒が混ざると距離の比較がしやすい）
+        main.startColor = new ParticleSystem.MinMaxGradient(dustColor, dustColor * 0.35f);
+        main.maxParticles = Mathf.Max(1, dustCount);
+        main.simulationSpace = ParticleSystemSimulationSpace.Local;
+
+        ParticleSystem.EmissionModule emission = ps.emission;
+        emission.rateOverTime = dustCount / lifetime; // 定常状態でおよそdustCount個を維持
+
+        // 発生範囲：トンネル断面より少し広げて画面の隅まで粒を届かせる
+        ParticleSystem.ShapeModule shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Box;
+        shape.scale = new Vector3(width * 1.6f, height * 1.5f, far - startDistance);
+
+        // その場でゆらゆら漂わせる（一方向に流すと画面手前へ抜けて視差が大きくなりすぎるため）
+        if (dustWander > 0f)
+        {
+            ParticleSystem.NoiseModule noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = dustWander;
+            noise.frequency = 0.15f;
+        }
+
+        ParticleSystemRenderer psr = go.GetComponent<ParticleSystemRenderer>();
+        psr.renderMode = ParticleSystemRenderMode.Billboard;
+        psr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        psr.receiveShadows = false;
+
+        // 加算合成の柔らかい光点（NeonDotの共有マテリアル。粒の色はstartColorの頂点色が乗る）
+        psr.sharedMaterial = NeonDot.SharedMaterial;
     }
 
     /// <summary>細長いキューブを1本置く。判定に干渉しないようコライダーは外し、影も切る。</summary>
@@ -220,14 +362,18 @@ public class DepthScenery : MonoBehaviour
         float far = Mathf.Max(endDistance, startDistance + interval);
         float centerY = floorOffsetY + height * 0.5f;
 
-        for (float z = startDistance; z <= far + 0.01f; z += interval)
+        for (int i = -Mathf.Max(0, extraNearRings); ; i++)
         {
+            float z = startDistance + i * interval;
+            if (z > far + 0.01f) break;
+            if (z < 0.5f) continue;
             Gizmos.DrawWireCube(new Vector3(0f, centerY, z), new Vector3(width, height, 0.01f));
         }
-        // 床レールの範囲
-        Gizmos.DrawLine(new Vector3(-width * 0.5f, floorOffsetY, startDistance),
+        // 床レールの範囲（リングより手前、カメラの後ろまで伸びる）
+        float railNear = Mathf.Min(railStartDistance, far - 0.1f);
+        Gizmos.DrawLine(new Vector3(-width * 0.5f, floorOffsetY, railNear),
                         new Vector3(-width * 0.5f, floorOffsetY, far));
-        Gizmos.DrawLine(new Vector3(width * 0.5f, floorOffsetY, startDistance),
+        Gizmos.DrawLine(new Vector3(width * 0.5f, floorOffsetY, railNear),
                         new Vector3(width * 0.5f, floorOffsetY, far));
     }
 }
