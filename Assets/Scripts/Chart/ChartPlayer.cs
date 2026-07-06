@@ -68,6 +68,13 @@ public class ChartPlayer : MonoBehaviour
         if (chart != null)
         {
             chart.SortByTime(); // time順でないと先読み判定が破綻するので保険で並べ替え
+
+            // カウントダウン中(数秒)のうちに曲データをメモリへ展開しておく。
+            // GOの瞬間にデコード遅延が出て音だけ遅れ始める（＝ノーツが音より早くズレる）のを防ぐ。
+            if (chart.music != null && chart.music.loadState != AudioDataLoadState.Loaded)
+            {
+                chart.music.LoadAudioData();
+            }
         }
 
         // ▼ アバター(hitPoint)・スポーン位置・速度から先読み時間を自動計算
@@ -116,11 +123,13 @@ public class ChartPlayer : MonoBehaviour
     {
         if (chart == null || Conductor.Instance == null || !Conductor.Instance.IsPlaying) return;
 
-        // 再生中のオフセット微調整（← 早く / → 遅く）
+        // 再生中のオフセット微調整（← 早く / → 遅く）と入力遅延補正（↑増 / ↓減）
         if (enableLiveCalibration && Keyboard.current != null)
         {
             if (Keyboard.current.rightArrowKey.wasPressedThisFrame) AdjustOffset(+offsetNudgeStep);
             if (Keyboard.current.leftArrowKey.wasPressedThisFrame) AdjustOffset(-offsetNudgeStep);
+            if (Keyboard.current.upArrowKey.wasPressedThisFrame) AdjustInputLatency(+offsetNudgeStep);
+            if (Keyboard.current.downArrowKey.wasPressedThisFrame) AdjustInputLatency(-offsetNudgeStep);
         }
 
         if (prefabs == null || prefabs.Length == 0) return;
@@ -162,7 +171,20 @@ public class ChartPlayer : MonoBehaviour
 #endif
     }
 
-    // 画面に現在のoffsetと操作方法を出す（キャリブレーション用）
+    /// <summary>
+    /// mocopiの入力遅延補正(ScoreManager.inputLatency)を再生中に増減する。
+    /// mocopiが遅れて届くほど値を大きく（↑）する。0未満にはしない。
+    /// ※ScoreManagerはシーンオブジェクトなので値はディスク保存されない。
+    /// 　良い値が見つかったら、Play停止後にInspectorへ手入力して固定する。
+    /// </summary>
+    void AdjustInputLatency(float delta)
+    {
+        if (ScoreManager.Instance == null) return;
+        ScoreManager.Instance.inputLatency = Mathf.Max(0f, ScoreManager.Instance.inputLatency + delta);
+        Debug.Log($"[ChartPlayer] inputLatency = {ScoreManager.Instance.inputLatency:F3}s （↑増/↓減：mocopiが遅いほど増やす）");
+    }
+
+    // 画面に現在のoffset・入力遅延補正と操作方法を出す（キャリブレーション用）
     private GUIStyle calibStyle;
     void OnGUI()
     {
@@ -174,8 +196,9 @@ public class ChartPlayer : MonoBehaviour
             calibStyle = new GUIStyle { fontSize = 40, fontStyle = FontStyle.Bold };
             calibStyle.normal.textColor = Color.cyan;
         }
-        GUI.Label(new Rect(30, 200, 1200, 60),
-            $"OFFSET: {chart.offset:F3}s   [←早く / →遅く]", calibStyle);
+        float latency = (ScoreManager.Instance != null) ? ScoreManager.Instance.inputLatency : 0f;
+        GUI.Label(new Rect(30, 200, 1400, 60),
+            $"OFFSET: {chart.offset:F3}s [←早く/→遅く]   入力遅延: {latency:F3}s [↑増/↓減]", calibStyle);
     }
 
     void SpawnNote(NoteData note)

@@ -182,6 +182,7 @@ public class CountdownController : MonoBehaviour
         foreach (TMP_Text l in labels)
         {
             if (l == null) continue;
+            l.text = string.Empty; // 文字を消す。gameObject.SetActive(false)は自分自身にしか効かないため
             l.color = baseColor;
             l.alpha = 1f;
             l.transform.localScale = Vector3.one;

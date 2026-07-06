@@ -30,6 +30,13 @@ public class ScoreManager : MonoBehaviour
     /// <summary>NoteInfoが時間超過MISSの判断に使う</summary>
     public float GoodWindow => goodWindow;
 
+    [Header("入力遅延の補正（mocopi対策）")]
+    [Tooltip("mocopiは実際の動きから遅れて届くので、その遅れ秒数を入れると判定を前倒しして相殺する。\n" +
+             "例: 0.08 = 80ms遅れを補正。HitDetectorが判定時刻をこの値ぶん巻き戻して評価する。\n" +
+             "適正値の探し方: 0のままプレイし、Consoleの『平均ズレ』が +90ms なら 0.09 を入れる。\n" +
+             "（ChartPlayerのライブ較正ONなら再生中に ↑↓ キーで調整できる）")]
+    public float inputLatency = 0f;
+
     [Header("配点")]
     [Tooltip("1ノーツの基礎点。ここに精度・部位・コンボの倍率が掛かる")]
     public int baseScore = 100;
@@ -68,6 +75,10 @@ public class ScoreManager : MonoBehaviour
     public int MaxCombo { get; private set; }
 
     private Coroutine judgmentAnim;
+
+    // 較正用：直近ヒットの平均ズレを出す（inputLatencyの適正値探しに使う）
+    private double timingErrorSum;
+    private int timingErrorSamples;
 
     void Awake()
     {
@@ -121,6 +132,19 @@ public class ScoreManager : MonoBehaviour
         ShowJudgment(JudgmentLabel(j), JudgmentColor(j));
 
         Debug.Log($"[Score] {j} ズレ{timingError * 1000:F0}ms 部位x{partMultiplier} コンボx{comboMultiplier:F2} → +{gained}点（計{Score}）");
+
+        // 較正助け：8ヒットごとに平均ズレを出す。+なら「遅い」＝inputLatencyを増やすと0に寄る
+        timingErrorSum += timingError;
+        timingErrorSamples++;
+        if (timingErrorSamples >= 8)
+        {
+            double avgMs = timingErrorSum / timingErrorSamples * 1000.0;
+            Debug.Log($"[Score] 直近{timingErrorSamples}ヒットの平均ズレ {avgMs:F0}ms" +
+                      $"（+は遅い→inputLatencyを {avgMs / 1000.0:F3}s ぶん増やすと合う。現在 {inputLatency:F3}s）");
+            timingErrorSum = 0;
+            timingErrorSamples = 0;
+        }
+
         return j;
     }
 

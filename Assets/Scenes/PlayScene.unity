@@ -385,7 +385,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -0.00012207031}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &296484637
@@ -452,7 +452,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -651,7 +651,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 477622049}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.0022499831, z: 0, w: 0.9999975}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.0315, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -677,7 +677,7 @@ Camera:
   serializedVersion: 2
   m_ClearFlags: 2
   m_BackGroundColor: {r: 0.105882354, g: 0.09411765, b: 0.24705882, a: 1}
-  m_projectionMatrixMode: 1
+  m_projectionMatrixMode: 0
   m_GateFitMode: 2
   m_FOVAxisMode: 0
   m_Iso: 200
@@ -739,6 +739,7 @@ MonoBehaviour:
   perfectEffectScale: 2.5
   greatEffectScale: 1.6
   goodEffectScale: 1
+  perfectPopOutBurst: 1
   minHitVelocity: 0.5
   hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &522702425
@@ -1055,6 +1056,7 @@ MonoBehaviour:
   perfectWindow: 0.02
   greatWindow: 0.05
   goodWindow: 0.1
+  inputLatency: 0
   baseScore: 100
   perfectRatio: 1
   greatRatio: 0.7
@@ -1300,8 +1302,8 @@ MonoBehaviour:
   gridSpacingX: 0.5
   gridSpacingY: 0.5
   spawnInterval: 0.5
-  isDebugMode: 0
-  debugSpawnInterval: 0.2
+  isDebugMode: 1
+  debugSpawnInterval: 1
 --- !u!4 &862543309
 Transform:
   m_ObjectHideFlags: 0
@@ -1329,7 +1331,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9f71a6ad1cc6e843a4f882a8f142660, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChartPlayer
-  countdown: {fileID: 0}
+  countdown: {fileID: 1537047730}
   chart: {fileID: 11400000, guid: 628a56f697373844ab75d16617812ba3, type: 2}
   prefabs:
   - {fileID: 5995473896257231420, guid: 69aaba3951e668743ad5ad2f5810e751, type: 3}
@@ -1918,7 +1920,7 @@ Camera:
   serializedVersion: 2
   m_ClearFlags: 2
   m_BackGroundColor: {r: 0.105882354, g: 0.09411765, b: 0.24705882, a: 1}
-  m_projectionMatrixMode: 1
+  m_projectionMatrixMode: 0
   m_GateFitMode: 2
   m_FOVAxisMode: 0
   m_Iso: 200
@@ -1966,7 +1968,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 963194225}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.0022499831, z: 0, w: 0.9999975}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.0315, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1989,12 +1991,16 @@ MonoBehaviour:
   rightCamera: {fileID: 963194227}
   eyeSeparation: 0.063
   convergenceDistance: 7
+  useLensShift: 1
   setSideBySideViewports: 0
   applyBackgroundColor: 1
   backgroundColor: {r: 0.105882354, g: 0.09411765, b: 0.24705882, a: 1}
   enableFog: 1
   fogColor: {r: 0.105882354, g: 0.09411765, b: 0.24705882, a: 1}
   fogDensity: 0.0796
+  enableBloom: 1
+  bloomThreshold: 0.9
+  bloomIntensity: 0.8
 --- !u!1 &1037606619
 GameObject:
   m_ObjectHideFlags: 0
@@ -2154,6 +2160,7 @@ MonoBehaviour:
   perfectEffectScale: 2.5
   greatEffectScale: 1.6
   goodEffectScale: 1
+  perfectPopOutBurst: 1
   minHitVelocity: 0.2
   hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &1045709492
@@ -2296,6 +2303,7 @@ MonoBehaviour:
   perfectEffectScale: 2.5
   greatEffectScale: 1.6
   goodEffectScale: 1
+  perfectPopOutBurst: 1
   minHitVelocity: 0.5
   hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &1154624902
@@ -2541,7 +2549,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0.00024414062, y: -0.00012207031}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1203303628
@@ -2608,7 +2616,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -2759,6 +2767,67 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 347fb4c4d5541fd478685dd32285ff84, type: 3}
+--- !u!1 &1537047729
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1537047731}
+  - component: {fileID: 1537047730}
+  m_Layer: 0
+  m_Name: CountdownController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1537047730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537047729}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a291f34762a836b47a53c309ac422ac8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CountdownController
+  labels:
+  - {fileID: 296484637}
+  - {fileID: 1203303628}
+  countFrom: 3
+  interval: 1
+  syncToBpm: 1
+  beatsPerCount: 2
+  goLabel: GO!
+  goHold: 0.4
+  sfx: {fileID: 0}
+  countClip: {fileID: 0}
+  goClip: {fileID: 0}
+  punch: 1
+  punchScale: 1.4
+  punchTime: 0.15
+  fadeOut: 1
+  goColor: {r: 1, g: 0.84, b: 0.2, a: 1}
+--- !u!4 &1537047731
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537047729}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7.6488, y: -3.00424, z: 5.84424}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1728989225 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -3531558982016292387, guid: cccbbdb3cbdde464ba23dc13bf813538, type: 3}
@@ -2781,6 +2850,7 @@ MonoBehaviour:
   perfectEffectScale: 2.5
   greatEffectScale: 1.6
   goodEffectScale: 1
+  perfectPopOutBurst: 1
   minHitVelocity: 0.2
   hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &1728989228
@@ -2949,6 +3019,7 @@ MonoBehaviour:
   music: {fileID: 8300000, guid: 8887557caa7a7544398149030d075065, type: 3}
   playOnStart: 0
   fadeOutSeconds: 1.5
+  scheduleLead: 0.1
 --- !u!82 &1809558644
 AudioSource:
   m_ObjectHideFlags: 0
@@ -3201,14 +3272,25 @@ MonoBehaviour:
   floorOffsetY: -1.2
   railCount: 5
   railThickness: 0.05
+  railStartDistance: -2
   ringInterval: 5
   ringThickness: 0.08
   accentEvery: 2
+  extraNearRings: 1
   sidePillars: 1
   pillarThickness: 0.12
   baseColor: {r: 0.25, g: 0.3, b: 0.6, a: 1}
   accentColor: {r: 0.2, g: 0.8, b: 0.9, a: 1}
   emissionIntensity: 0.5
+  enableDust: 1
+  dustCount: 240
+  dustSizeMin: 0.01
+  dustSizeMax: 0.06
+  dustColor: {r: 0.6, g: 0.7, b: 1, a: 0.6}
+  dustWander: 0.15
+  pulseOnBeat: 1
+  bpm: 0
+  pulseStrength: 0.6
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -3227,3 +3309,4 @@ SceneRoots:
   - {fileID: 140024815}
   - {fileID: 627548625}
   - {fileID: 2043751202}
+  - {fileID: 1537047731}

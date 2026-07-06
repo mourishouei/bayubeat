@@ -30,6 +30,10 @@ public class Conductor : MonoBehaviour
     [Tooltip("途中終了(endTime指定)のとき、何秒かけてフェードアウトするか")]
     public float fadeOutSeconds = 1.5f;
 
+    [Tooltip("再生を予約するときの先読み秒数。初回再生のロード遅延やバッファ切替を吸収する余裕。\n" +
+             "小さすぎると初回にズレが残り、大きいと曲開始が僅かに待たされる。0.1(100ms)前後が目安。")]
+    public double scheduleLead = 0.1;
+
     private AudioSource audioSource;
     private double dspSongStartTime; // 曲を鳴らし始めた瞬間のdspTime
     private double playEndTime;      // この秒数で曲を終える（0なら最後まで）
@@ -74,12 +78,27 @@ public class Conductor : MonoBehaviour
             return;
         }
 
-        // dspTimeを基準に開始時刻を記録してから再生する
+        // クリップの音声データを確実にメモリへ載せる。
+        // Decompress on Load / Preload無効だと初回Play()でデコード遅延が出て、
+        // 時計だけ先に進み音が遅れる（＝ノーツが音より早くズレる）原因になる。
+        if (audioSource.clip.loadState != AudioDataLoadState.Loaded)
+        {
+            audioSource.clip.LoadAudioData();
+        }
+
         baseVolume = audioSource.volume;
-        dspSongStartTime = AudioSettings.dspTime;
-        audioSource.Play();
+
+        // ▼ 「今から鳴らせ」ではなく「少し先のdspTimeに鳴らせ」と予約する。
+        //   audioSource.Play()は呼んだ瞬間に鳴らず、初回は特に起動ラグがある。
+        //   その状態で時計の頭をnowに固定すると、音が遅れて始まりノーツが音より早くズレる。
+        //   PlayScheduledなら指定したdspTimeちょうどに音が始まるので、
+        //   時計の基準(dspSongStartTime)をその予約時刻に合わせれば cold/warm どちらでも一致する。
+        //   予約が来るまでの間 SongPosition は負(-scheduleLead〜0)になるが、
+        //   その間はノーツも判定も動かないだけで問題ない。
+        dspSongStartTime = AudioSettings.dspTime + scheduleLead;
+        audioSource.PlayScheduled(dspSongStartTime);
         IsPlaying = true;
-        SongPosition = 0.0;
+        SongPosition = -scheduleLead;
 
         Debug.Log($"[Conductor] ▶ 再生開始: clip={audioSource.clip.name}, volume={audioSource.volume}, mute={audioSource.mute}" +
                   (playEndTime > 0 ? $", {playEndTime:F1}秒で終了予定" : ""));

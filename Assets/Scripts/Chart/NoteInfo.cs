@@ -26,8 +26,10 @@ public class NoteInfo : MonoBehaviour
         if (c == null || !c.IsPlaying) return;
 
         // GOODの許容幅＋余裕を過ぎても触られていない → 時間超過MISS
+        // mocopiの入力遅延ぶんは締切を延ばす（遅れて届く正しい接触を先にMISSにしないため）
         float goodWindow = (ScoreManager.Instance != null) ? ScoreManager.Instance.GoodWindow : 0.1f;
-        if (c.SongPosition > targetTime + goodWindow + 0.05)
+        double inputLatency = (ScoreManager.Instance != null) ? ScoreManager.Instance.inputLatency : 0.0;
+        if (c.SongPosition > targetTime + inputLatency + goodWindow + 0.05)
         {
             Judged = true;
             if (ScoreManager.Instance != null)

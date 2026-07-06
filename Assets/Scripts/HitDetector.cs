@@ -85,7 +85,9 @@ public class HitDetector : MonoBehaviour
         {
             if (info.Judged) return; // すでにMISS確定済みなどは二重処理しない
 
-            timingError = Conductor.Instance.SongPosition - info.targetTime;
+            // mocopiの入力遅延を見越して判定時刻を巻き戻す（遅れて届いた接触を「今」の判定として扱う）
+            double inputLatency = (ScoreManager.Instance != null) ? ScoreManager.Instance.inputLatency : 0.0;
+            timingError = (Conductor.Instance.SongPosition - inputLatency) - info.targetTime;
 
             // 早すぎる接触（GOODの範囲にすら入っていない）は無視してノーツを残す。
             // 判定時刻が近づいてから触り直せばちゃんと判定される
