@@ -42,6 +42,14 @@ public class ChartPlayer : MonoBehaviour
     [Tooltip("hitPointを設定しない場合に使う、出現面から判定点までの距離（手動フォールバック）。")]
     public float hitDistance = 20f;
 
+    [Header("レーン光（ノーツ出現時に軌道を一瞬光らせる）")]
+    [Tooltip("ノーツが湧いた瞬間、そのレーンの通り道が淡く光ってスッと消える。\nどのレーンに来るかの予告になる。常設レールと違い画面を圧迫しない")]
+    public bool flashLaneOnSpawn = true;
+    [Tooltip("レーン光の色。アルファ＝明るさ。主役のノーツより控えめに")]
+    public Color laneFlashColor = new Color(0.2f, 0.8f, 0.9f, 0.25f);
+    [Tooltip("光が消えるまでの秒数")]
+    public float laneFlashSeconds = 0.4f;
+
     [Header("タイミング調整（キャリブレーション）")]
     [Tooltip("再生中に ← → キーで chart.offset を微調整できるようにする。")]
     public bool enableLiveCalibration = true;
@@ -207,6 +215,13 @@ public class ChartPlayer : MonoBehaviour
         int typeIndex = Mathf.Clamp(note.type, 0, prefabs.Length - 1);
 
         GameObject obj = Instantiate(prefabs[typeIndex], gridPositions[laneIndex], spawnRotation);
+
+        // レーン光：これから通る軌道を一瞬照らして「どのレーンに来るか」を予告する
+        if (flashLaneOnSpawn)
+        {
+            Vector3 dir = spawnRotation * Vector3.forward;
+            LaneFlash.Spawn(gridPositions[laneIndex], dir, travelDistance, laneFlashColor, laneFlashSeconds);
+        }
 
         // 速度を譜面再生用に固定して、judgmentにぴったり届くようにする
         prog mover = obj.GetComponent<prog>();

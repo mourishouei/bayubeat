@@ -33,6 +33,7 @@ using UnityEngine;
 /// エディタで見た目を確認したいときはインスペクタ右クリック→「生成し直す」。
 /// （エディタ生成分はシーンに保存されない。Play時に毎回作り直すので掃除も不要）
 /// </summary>
+[ExecuteAlways] // 再生前のエディタでも空間を組み立てて見せる（生成物はDontSaveなのでシーンには保存されない）
 public class DepthScenery : MonoBehaviour
 {
     [Header("奥行き範囲（このオブジェクトのforward方向・m）")]
@@ -108,11 +109,42 @@ public class DepthScenery : MonoBehaviour
     // 明滅に使うBPM（Startで一度だけ解決する）
     float resolvedBpm;
 
+    // エディタで生成予約フラグ。Awake/OnEnable/OnValidateの最中に直接生成すると
+    // 「シーン読込中は生成できない」警告が出るので、次のUpdateまで遅延させる。
+    bool editorRebuildQueued;
+
     void Awake()
     {
         if (Application.isPlaying)
         {
             Regenerate();
+        }
+    }
+
+    void OnEnable()
+    {
+        // 再生前のエディタでは、シーン読込・コンパイル後にここが呼ばれる。空間を組み直す予約をする。
+        if (!Application.isPlaying)
+        {
+            editorRebuildQueued = true;
+        }
+    }
+
+    void OnValidate()
+    {
+        // Inspectorで値をいじったらエディタのプレビューを作り直す（間隔・色などの調整に追従）
+        if (!Application.isPlaying)
+        {
+            editorRebuildQueued = true;
+        }
+    }
+
+    void OnDisable()
+    {
+        // コンポーネントを切ったらエディタのプレビューも消す（再生時のシーン再読込では自然に消えるので触らない）
+        if (!Application.isPlaying)
+        {
+            Clear();
         }
     }
 
@@ -136,6 +168,13 @@ public class DepthScenery : MonoBehaviour
 
     void Update()
     {
+        // エディタで予約された生成を、警告の出ない安全なタイミング(Update)でここで実行する
+        if (!Application.isPlaying && editorRebuildQueued)
+        {
+            editorRebuildQueued = false;
+            Regenerate();
+        }
+
         if (!pulseOnBeat || accentMat == null) return;
 
         // 曲の再生中はConductorの正確な時計に同期し、待機中は普通の時間で明滅を続ける

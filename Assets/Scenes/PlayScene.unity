@@ -545,7 +545,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: Score will shown here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1276,7 +1276,6 @@ GameObject:
   m_Component:
   - component: {fileID: 862543309}
   - component: {fileID: 862543308}
-  - component: {fileID: 862543310}
   m_Layer: 0
   m_Name: Spawner
   m_TagString: Untagged
@@ -1319,31 +1318,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
---- !u!114 &862543310
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 862543307}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d9f71a6ad1cc6e843a4f882a8f142660, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ChartPlayer
-  countdown: {fileID: 1537047730}
-  chart: {fileID: 11400000, guid: 628a56f697373844ab75d16617812ba3, type: 2}
-  prefabs:
-  - {fileID: 5995473896257231420, guid: 69aaba3951e668743ad5ad2f5810e751, type: 3}
-  - {fileID: 5995473896257231420, guid: a9102e593c5cb95468b020bde8d530e5, type: 3}
-  gridCenter: {fileID: 0}
-  gridSpacingX: 0.5
-  gridSpacingY: 0.47
-  hitPoint: {fileID: 816067133}
-  noteSpeed: 5
-  hitDistance: 20
-  enableLiveCalibration: 1
-  offsetNudgeStep: 0.02
 --- !u!1 &910000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1409,7 +1383,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: judgment
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1546,7 +1520,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: judgment
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1683,7 +1657,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: combo counter
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1820,7 +1794,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: combo counter
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2001,6 +1975,11 @@ MonoBehaviour:
   enableBloom: 1
   bloomThreshold: 0.9
   bloomIntensity: 0.8
+--- !u!4 &968365823 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6175384178897612272, guid: cccbbdb3cbdde464ba23dc13bf813538, type: 3}
+  m_PrefabInstance: {fileID: 816067129}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1037606619
 GameObject:
   m_ObjectHideFlags: 0
@@ -2058,7 +2037,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: Score will shown here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2652,6 +2631,90 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1203303626}
   m_CullTransparentMesh: 1
+--- !u!1 &1278880531
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1278880533}
+  - component: {fileID: 1278880532}
+  - component: {fileID: 1278880534}
+  m_Layer: 0
+  m_Name: ChartPlayer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1278880532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1278880531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9f71a6ad1cc6e843a4f882a8f142660, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChartPlayer
+  countdown: {fileID: 1537047730}
+  chart: {fileID: 11400000, guid: 628a56f697373844ab75d16617812ba3, type: 2}
+  prefabs:
+  - {fileID: 5995473896257231420, guid: 69aaba3951e668743ad5ad2f5810e751, type: 3}
+  - {fileID: 5995473896257231420, guid: a9102e593c5cb95468b020bde8d530e5, type: 3}
+  gridCenter: {fileID: 0}
+  gridSpacingX: 0.5
+  gridSpacingY: 0.47
+  hitPoint: {fileID: 816067133}
+  noteSpeed: 5
+  hitDistance: 20
+  flashLaneOnSpawn: 1
+  laneFlashColor: {r: 0.2, g: 0.8, b: 0.9, a: 0.25}
+  laneFlashSeconds: 0.4
+  enableLiveCalibration: 1
+  offsetNudgeStep: 0.02
+--- !u!4 &1278880533
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1278880531}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 0, y: 1.2, z: 20}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1278880534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1278880531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e09cdaac273d0d419e1ff09a3115fd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JudgmentGuide
+  floorY: 0
+  lineWidth: 0
+  lineThickness: 0.06
+  lineColor: {r: 0.8632076, g: 0.949804, b: 1, a: 1}
+  emissionIntensity: 1
+  pulseOnBeat: 1
+  pulseStrength: 0.6
+  avatarTarget: {fileID: 968365823}
+  avatarShadowColor: {r: 1, g: 1, b: 1, a: 1}
+  avatarShadowSize: 0.9
+  avatarShadowAlpha: 0.4
 --- !u!1001 &1347686143
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3310,3 +3373,4 @@ SceneRoots:
   - {fileID: 627548625}
   - {fileID: 2043751202}
   - {fileID: 1537047731}
+  - {fileID: 1278880533}
