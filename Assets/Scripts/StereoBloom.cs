@@ -24,7 +24,11 @@ public class StereoBloom : MonoBehaviour
 
     [Tooltip("ぼかしの回数。増やすほど光が大きく柔らかく広がる（負荷も少し増える）")]
     [Range(1, 4)]
-    public int blurIterations = 3;
+    public int blurIterations = 2;
+
+    [Tooltip("ブルームを処理する解像度の縮小率。4なら縦横1/4（画素数1/16）で処理する。\nぼかしはどうせボケるので大きく縮めても見た目がほぼ変わらず、GPU負荷が激減する。\n2=高品質・重い / 4=推奨 / 8=最軽量（細い光がちらつく場合あり）")]
+    [Range(2, 8)]
+    public int downsample = 4;
 
     private Material mat;
 
@@ -58,9 +62,9 @@ public class StereoBloom : MonoBehaviour
             return;
         }
 
-        // 半解像度で処理する（ぼかしは低解像度の方が速く、むしろ柔らかく広がる）
-        int w = Mathf.Max(1, src.width / 2);
-        int h = Mathf.Max(1, src.height / 2);
+        // 縮小バッファで処理する（ぼかしは低解像度の方が速く、むしろ柔らかく広がる）
+        int w = Mathf.Max(1, src.width / downsample);
+        int h = Mathf.Max(1, src.height / downsample);
 
         // 明部抽出
         RenderTexture cur = RenderTexture.GetTemporary(w, h, 0, src.format);

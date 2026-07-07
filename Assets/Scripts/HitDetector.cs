@@ -14,6 +14,12 @@ public class HitDetector : MonoBehaviour
     [Header("この部位のボーナス倍率（手1.0 / 足1.5 / 頭2.0 など）")]
     public float partMultiplier = 1.0f;
 
+    [Header("ボム専用の部位（胴体など）")]
+    [Tooltip("ONにすると通常ノーツは無視し、とげとげボール(BombNote)にだけ反応する。\n" +
+             "胴体・腰など「狙って当てる」部位ではない場所に付けて、\n" +
+             "体の広い範囲でボムを避けさせる（触れたら減点）用途に使う")]
+    public bool bombOnly = false;
+
     [Header("ヒット時に出すエフェクト（判定ごとに大きさ・色が変わる）")]
     public GameObject hitEffectPrefab;
     [Tooltip("PERFECT時のエフェクト倍率。派手に（ポスター仕様）")]
@@ -69,6 +75,9 @@ public class HitDetector : MonoBehaviour
             HitBomb(bomb, other);
             return; // ボムを処理したら、通常の加点処理には進まない
         }
+
+        // ボム専用部位は通常ノーツに一切反応しない（判定もエフェクトも出さず素通りさせる）
+        if (bombOnly) return;
 
         // 部位の速度が設定した最低速度未満（そっと触れただけ）ならヒット判定にしない
         float partSpeed = currentVelocity.magnitude;
