@@ -60,7 +60,7 @@ public class ReachGauge : MonoBehaviour
         }
 
         // アバターに付いているHitDetector（手・足・頭）を自動収集する。配線不要
-        foreach (HitDetector d in FindObjectsByType<HitDetector>(FindObjectsSortMode.None))
+        foreach (HitDetector d in FindObjectsByType<HitDetector>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
         {
             if (trackOnlyHands && d.partMultiplier > 1.01f) continue; // 足(1.5)・頭(2.0)を除外
             targets.Add(d.transform);

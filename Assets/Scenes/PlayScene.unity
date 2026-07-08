@@ -3122,7 +3122,7 @@ MonoBehaviour:
   flashLaneOnSpawn: 1
   laneFlashColor: {r: 0.2, g: 0.8, b: 0.9, a: 0.25}
   laneFlashSeconds: 0.4
-  enableLiveCalibration: 1
+  enableLiveCalibration: 0
   offsetNudgeStep: 0.02
 --- !u!4 &1278880533
 Transform:
