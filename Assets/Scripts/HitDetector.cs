@@ -34,11 +34,11 @@ public class HitDetector : MonoBehaviour
     public bool perfectPopOutBurst = true;
 
     [Header("ヒットと判定する部位の最低速度")]
-    public float minHitVelocity = 0.12f; //mocopiの遅延・感度に合わせて少し緩め(0.12f)に調整
+    public float minHitVelocity = 0.25f; //しっかり振った時だけ反応するようにシビアめ(0.25f)に設定
 
     [Header("ヒット判定の速度バッファ設定（mocopi遅延・パケット飛び対策）")]
-    [Tooltip("直近何秒間のピーク速度（最大速度）をヒット判定に用いるか。\nmocopiの50Hz非同期通信スキップ（瞬間的な速度0）や、スイング直後の減速を吸収する")]
-    public float peakWindowSeconds = 0.15f;
+    [Tooltip("直近何秒間のピーク速度（最大速度）をヒット判定に用いるか。\nmocopiの50Hz非同期通信スキップ（約20ms）による瞬間的な速度0を防ぎつつ、過去の勢いが残りすぎないよう短め(0.06秒)に設定")]
+    public float peakWindowSeconds = 0.06f;
 
     [Header("ヒット時に鳴らす音")]
     public AudioClip hitSound;
