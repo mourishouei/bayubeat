@@ -34,7 +34,11 @@ public class HitDetector : MonoBehaviour
     public bool perfectPopOutBurst = true;
 
     [Header("ヒットと判定する部位の最低速度")]
-    public float minHitVelocity = 0.2f; //腕を振った時の速度は大体こんくらい。
+    public float minHitVelocity = 0.12f; //mocopiの遅延・感度に合わせて少し緩め(0.12f)に調整
+
+    [Header("ヒット判定の速度バッファ設定（mocopi遅延・パケット飛び対策）")]
+    [Tooltip("直近何秒間のピーク速度（最大速度）をヒット判定に用いるか。\nmocopiの50Hz非同期通信スキップ（瞬間的な速度0）や、スイング直後の減速を吸収する")]
+    public float peakWindowSeconds = 0.15f;
 
     [Header("ヒット時に鳴らす音")]
     public AudioClip hitSound;
@@ -42,6 +46,14 @@ public class HitDetector : MonoBehaviour
 
     private Vector3 previousPosition;
     private Vector3 currentVelocity;
+
+    private struct SpeedSample
+    {
+        public float speed;
+        public float time;
+    }
+    private readonly SpeedSample[] speedBuffer = new SpeedSample[20];
+    private int bufferIndex = 0;
 
     void Start()
     {
@@ -58,12 +70,50 @@ public class HitDetector : MonoBehaviour
 
     void Update()
     {
-        // 前のフレームからの移動距離と時間から、現在の部位の速度を計算する
-        currentVelocity = (transform.position - previousPosition) / Time.deltaTime;
+        // 前のフレームからの移動距離と時間から、現在の部位の瞬間速度を計算する
+        Vector3 instantVelocity = (transform.position - previousPosition) / Time.deltaTime;
         previousPosition = transform.position;
+
+        currentVelocity = instantVelocity;
+
+        // 過去 peakWindowSeconds 秒間のピーク速度用バッファに記録
+        speedBuffer[bufferIndex] = new SpeedSample { speed = instantVelocity.magnitude, time = Time.time };
+        bufferIndex = (bufferIndex + 1) % speedBuffer.Length;
+    }
+
+    /// <summary>
+    /// 直近 peakWindowSeconds（デフォルト0.15秒）間における最大速度（ピーク速度）を取得する。
+    /// mocopiのパケット飛び（瞬間的なフレームの速度0）や打撃頂点での減速を吸収して安定した判定を行う。
+    /// </summary>
+    private float GetPeakSpeed()
+    {
+        float peak = 0f;
+        float currentTime = Time.time;
+        for (int i = 0; i < speedBuffer.Length; i++)
+        {
+            // peakWindowSeconds 以内のサンプルの中で最大値を探す
+            if (currentTime - speedBuffer[i].time <= peakWindowSeconds)
+            {
+                if (speedBuffer[i].speed > peak)
+                {
+                    peak = speedBuffer[i].speed;
+                }
+            }
+        }
+        return peak;
     }
 
     void OnTriggerEnter(Collider other)
+    {
+        TryHitNote(other);
+    }
+
+    void OnTriggerStay(Collider other)
+    {
+        TryHitNote(other);
+    }
+
+    void TryHitNote(Collider other)
     {
         if (!other.CompareTag("Target")) return;
 
@@ -79,8 +129,10 @@ public class HitDetector : MonoBehaviour
         // ボム専用部位は通常ノーツに一切反応しない（判定もエフェクトも出さず素通りさせる）
         if (bombOnly) return;
 
-        // 部位の速度が設定した最低速度未満（そっと触れただけ）ならヒット判定にしない
-        float partSpeed = currentVelocity.magnitude;
+        // 部位のピーク速度が設定した最低速度未満（そっと触れただけ）ならヒット判定にしない
+        // 瞬間速度(currentVelocity.magnitude)ではなくGetPeakSpeed()を使うことで、
+        // mocopiのパケット飛びによる瞬間的な速度0やスイング頂点での減速を吸収する
+        float partSpeed = GetPeakSpeed();
         if (partSpeed < minHitVelocity)
         {
             return;
