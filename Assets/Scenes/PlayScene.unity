@@ -741,7 +741,7 @@ MonoBehaviour:
   greatEffectScale: 1.6
   goodEffectScale: 1
   perfectPopOutBurst: 1
-  minHitVelocity: 0.8
+  minHitVelocity: 1.2
   peakWindowSeconds: 0.06
   hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &522702425
@@ -2300,7 +2300,7 @@ MonoBehaviour:
   greatEffectScale: 1.6
   goodEffectScale: 1
   perfectPopOutBurst: 1
-  minHitVelocity: 0.2
+  minHitVelocity: 0.7
   peakWindowSeconds: 0.06
   hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &1045709492
@@ -2590,7 +2590,7 @@ MonoBehaviour:
   greatEffectScale: 1.6
   goodEffectScale: 1
   perfectPopOutBurst: 1
-  minHitVelocity: 0.8
+  minHitVelocity: 1.2
   peakWindowSeconds: 0.06
   hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &1154624902
@@ -3368,7 +3368,7 @@ MonoBehaviour:
   greatEffectScale: 1.6
   goodEffectScale: 1
   perfectPopOutBurst: 1
-  minHitVelocity: 0.2
+  minHitVelocity: 0.7
   peakWindowSeconds: 0.06
   hitSound: {fileID: 8300000, guid: e07ed796a3f3b614991e8e08ead49a0b, type: 3}
 --- !u!135 &1728989228
