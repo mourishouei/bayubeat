@@ -73,3 +73,19 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# ===== BayuBeat 固有の追加ルール =====
+
+# Claude(Cowork)用のローカル作業メモ。チームには共有しない
+CLAUDE.md
+
+# 新形式ソリューションファイル(IDEが自動生成)。BayuBeat.slnx のみ共有する
+*.slnx
+!BayuBeat.slnx
+
+# 手動の復旧シーン置き場。ローカルに残すが共有はしない
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
+
+# Blenderの自動バックアップ(必要なら下行のコメントを外す)
+# *.blend1
